@@ -1,0 +1,62 @@
+name: Windows Win32 Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Win32 / ${{ matrix.configuration }}
+    runs-on: windows-2022
+
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration:
+          - Debug
+          - Release
+          - Retail
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Verify Windows SDK
+        shell: pwsh
+        run: |
+          $sdk = "${env:ProgramFiles(x86)}\Windows Kits\10\Lib\10.0.19041.0\um\x86"
+
+          if (!(Test-Path $sdk)) {
+            throw "Required Windows SDK 10.0.19041.0 Win32 libraries not found: $sdk"
+          }
+
+      - name: Build Doom 3 BFG
+        shell: pwsh
+        run: |
+          msbuild neo/doom3.sln `
+            /m `
+            /v:minimal `
+            /p:Configuration=${{ matrix.configuration }} `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=v143 `
+            /p:WindowsTargetPlatformVersion=10.0.19041.0
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "MSBuild failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Upload build artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: doom3-bfg-win32-${{ matrix.configuration }}
+          path: build/Win32/${{ matrix.configuration }}/
+          if-no-files-found: error
+          retention-days: 14
