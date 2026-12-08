@@ -37,6 +37,45 @@ If you have questions concerning this license or the applicable additional terms
 
 #undef new
 
+//===============================================================
+//
+// Global allocation operators
+//
+//===============================================================
+
+void *operator new( size_t s ) {
+	return Mem_Alloc( static_cast<int>( s ), TAG_NEW );
+}
+
+void operator delete( void *p ) noexcept {
+	Mem_Free( p );
+}
+
+void *operator new[]( size_t s ) {
+	return Mem_Alloc( static_cast<int>( s ), TAG_NEW );
+}
+
+void operator delete[]( void *p ) noexcept {
+	Mem_Free( p );
+}
+
+void *operator new( size_t s, memTag_t tag ) {
+	return Mem_Alloc( static_cast<int>( s ), tag );
+}
+
+void operator delete( void *p, memTag_t tag ) noexcept {
+	Mem_Free( p );
+}
+
+void *operator new[]( size_t s, memTag_t tag ) {
+	return Mem_Alloc( static_cast<int>( s ), tag );
+}
+
+void operator delete[]( void *p, memTag_t tag ) noexcept {
+	Mem_Free( p );
+}
+
+
 /*
 ==================
 Mem_Alloc16
@@ -83,4 +122,3 @@ char *Mem_CopyString( const char *in ) {
 	strcpy( out, in );
 	return out;
 }
-
