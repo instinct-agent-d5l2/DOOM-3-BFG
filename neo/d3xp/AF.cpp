@@ -1062,18 +1062,18 @@ idAF::SetConstraintPosition
   Only moves constraints that bind the entity to another entity.
 ================
 */
-void idAF::SetConstraintPosition( const char *name, const idVec3 &pos ) {
+void idAF::SetConstraintPosition( const char *constraintName, const idVec3 &pos ) {
 	idAFConstraint *constraint;
 
-	constraint = GetPhysics()->GetConstraint( name );
+	constraint = GetPhysics()->GetConstraint( constraintName );
 
 	if ( !constraint ) {
-		gameLocal.Warning( "can't find a constraint with the name '%s'", name );
+		gameLocal.Warning( "can't find a constraint with the name '%s'", constraintName );
 		return;
 	}
 
 	if ( constraint->GetBody2() != NULL ) {
-		gameLocal.Warning( "constraint '%s' does not bind to another entity", name );
+		gameLocal.Warning( "constraint '%s' does not bind to another entity", constraintName );
 		return;
 	}
 
@@ -1094,7 +1094,7 @@ void idAF::SetConstraintPosition( const char *name, const idVec3 &pos ) {
 			break;
 		}
 		default: {
-			gameLocal.Warning( "cannot set the constraint position for '%s'", name );
+			gameLocal.Warning( "cannot set the constraint position for '%s'", constraintName );
 			break;
 		}
 	}
