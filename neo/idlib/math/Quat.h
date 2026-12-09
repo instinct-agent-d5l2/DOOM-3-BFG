@@ -108,11 +108,11 @@ idQuat Slerp( const idQuat & from, const idQuat & to, const float t );
 ID_INLINE idQuat::idQuat() {
 }
 
-ID_INLINE idQuat::idQuat( float x, float y, float z, float w ) {
-	this->x = x;
-	this->y = y;
-	this->z = z;
-	this->w = w;
+ID_INLINE idQuat::idQuat( float newX, float newY, float newZ, float newW ) {
+	this->x = newX;
+	this->y = newY;
+	this->z = newZ;
+	this->w = newW;
 }
 
 ID_INLINE float idQuat::operator[]( int index ) const {
@@ -250,11 +250,11 @@ ID_INLINE bool idQuat::operator!=( const idQuat &a ) const {
 	return !Compare( a );
 }
 
-ID_INLINE void idQuat::Set( float x, float y, float z, float w ) {
-	this->x = x;
-	this->y = y;
-	this->z = z;
-	this->w = w;
+ID_INLINE void idQuat::Set( float newX, float newY, float newZ, float newW ) {
+	this->x = newX;
+	this->y = newY;
+	this->z = newZ;
+	this->w = newW;
 }
 
 ID_INLINE idQuat idQuat::Inverse() const {
@@ -354,16 +354,16 @@ public:
 ID_INLINE idCQuat::idCQuat() {
 }
 
-ID_INLINE idCQuat::idCQuat( float x, float y, float z ) {
-	this->x = x;
-	this->y = y;
-	this->z = z;
+ID_INLINE idCQuat::idCQuat( float newX, float newY, float newZ ) {
+	this->x = newX;
+	this->y = newY;
+	this->z = newZ;
 }
 
-ID_INLINE void idCQuat::Set( float x, float y, float z ) {
-	this->x = x;
-	this->y = y;
-	this->z = z;
+ID_INLINE void idCQuat::Set( float newX, float newY, float newZ ) {
+	this->x = newX;
+	this->y = newY;
+	this->z = newZ;
 }
 
 ID_INLINE float idCQuat::operator[]( int index ) const {
