@@ -165,13 +165,13 @@ idCVar idConsoleLocal::con_noPrint( "con_noPrint", "1", CVAR_BOOL|CVAR_SYSTEM|CV
 idConsoleLocal::DrawTextLeftAlign
 ==================
 */
-void idConsoleLocal::DrawTextLeftAlign( float x, float &y, const char *text, ... ) {
+void idConsoleLocal::DrawTextLeftAlign( float drawOriginX, float &y, const char *formatText, ... ) {
 	char string[MAX_STRING_CHARS];
 	va_list argptr;
-	va_start( argptr, text );
-	idStr::vsnPrintf( string, sizeof( string ), text, argptr );
+	va_start( argptr, formatText );
+	idStr::vsnPrintf( string, sizeof( string ), formatText, argptr );
 	va_end( argptr );
-	renderSystem->DrawSmallStringExt( x, y + 2, string, colorWhite, true );
+	renderSystem->DrawSmallStringExt( drawOriginX, y + 2, string, colorWhite, true );
 	y += SMALLCHAR_HEIGHT + 4;
 }
 
@@ -180,13 +180,13 @@ void idConsoleLocal::DrawTextLeftAlign( float x, float &y, const char *text, ...
 idConsoleLocal::DrawTextRightAlign
 ==================
 */
-void idConsoleLocal::DrawTextRightAlign( float x, float &y, const char *text, ... ) {
+void idConsoleLocal::DrawTextRightAlign( float drawOriginX, float &y, const char *formatText, ... ) {
 	char string[MAX_STRING_CHARS];
 	va_list argptr;
-	va_start( argptr, text );
-	int i = idStr::vsnPrintf( string, sizeof( string ), text, argptr );
+	va_start( argptr, formatText );
+	int i = idStr::vsnPrintf( string, sizeof( string ), formatText, argptr );
 	va_end( argptr );
-	renderSystem->DrawSmallStringExt( x - i * SMALLCHAR_WIDTH, y + 2, string, colorWhite, true );
+	renderSystem->DrawSmallStringExt( drawOriginX - i * SMALLCHAR_WIDTH, y + 2, string, colorWhite, true );
 	y += SMALLCHAR_HEIGHT + 4;
 }
 
@@ -429,7 +429,7 @@ Save the console contents out to a file
 ================
 */
 void idConsoleLocal::Dump( const char *fileName ) {
-	int		l, x, i;
+	int		l, dumpColumn, i;
 	short *	line;
 	idFile *f;
 	char	* buffer = (char *)alloca( LINE_WIDTH + 3 );
@@ -448,10 +448,10 @@ void idConsoleLocal::Dump( const char *fileName ) {
 	for ( ; l <= current ; l++ )
 	{
 		line = text + ( l % TOTAL_LINES ) * LINE_WIDTH;
-		for ( x = 0; x < LINE_WIDTH; x++ )
-			if ( ( line[x] & 0xff ) > ' ' )
+		for ( dumpColumn = 0; dumpColumn < LINE_WIDTH; dumpColumn++ )
+			if ( ( line[dumpColumn] & 0xff ) > ' ' )
 				break;
-		if ( x != LINE_WIDTH )
+		if ( dumpColumn != LINE_WIDTH )
 			break;
 	}
 
@@ -461,16 +461,16 @@ void idConsoleLocal::Dump( const char *fileName ) {
 		for( i = 0; i < LINE_WIDTH; i++ ) {
 			buffer[i] = line[i] & 0xff;
 		}
-		for ( x = LINE_WIDTH-1; x >= 0; x-- ) {
-			if ( buffer[x] <= ' ' ) {
-				buffer[x] = 0;
+		for ( dumpColumn = LINE_WIDTH-1; dumpColumn >= 0; dumpColumn-- ) {
+			if ( buffer[dumpColumn] <= ' ' ) {
+				buffer[dumpColumn] = 0;
 			} else {
 				break;
 			}
 		}
-		buffer[x+1] = '\r';
-		buffer[x+2] = '\n';
-		buffer[x+3] = 0;
+		buffer[dumpColumn+1] = '\r';
+		buffer[dumpColumn+2] = '\n';
+		buffer[dumpColumn+3] = 0;
 		f->Write( buffer, strlen( buffer ) );
 	}
 
@@ -811,21 +811,21 @@ Handles cursor positioning, line wrapping, etc
 void idConsoleLocal::Print( const char *txt ) {
 	int		y;
 	int		c, l;
-	int		color;
+	int		printColor;
 
 	if ( TOTAL_LINES == 0 ) {
 		// not yet initialized
 		return;
 	}
 
-	color = idStr::ColorIndex( C_COLOR_CYAN );
+	printColor = idStr::ColorIndex( C_COLOR_CYAN );
 
 	while ( (c = *(const unsigned char*)txt) != 0 ) {
 		if ( idStr::IsColor( txt ) ) {
 			if ( *(txt+1) == C_COLOR_DEFAULT ) {
-				color = idStr::ColorIndex( C_COLOR_CYAN );
+				printColor = idStr::ColorIndex( C_COLOR_CYAN );
 			} else {
-				color = idStr::ColorIndex( *(txt+1) );
+				printColor = idStr::ColorIndex( *(txt+1) );
 			}
 			txt += 2;
 			continue;
@@ -857,7 +857,7 @@ void idConsoleLocal::Print( const char *txt ) {
 				break;
 			case '\t':
 				do {
-					text[y*LINE_WIDTH+x] = (color << 8) | ' ';
+					text[y*LINE_WIDTH+x] = (printColor << 8) | ' ';
 					x++;
 					if ( x >= LINE_WIDTH ) {
 						Linefeed();
@@ -869,7 +869,7 @@ void idConsoleLocal::Print( const char *txt ) {
 				x = 0;
 				break;
 			default:	// display character and advance
-				text[y*LINE_WIDTH+x] = (color << 8) | c;
+				text[y*LINE_WIDTH+x] = (printColor << 8) | c;
 				x++;
 				if ( x >= LINE_WIDTH ) {
 					Linefeed();
@@ -934,7 +934,7 @@ Draws the last few lines of output transparently over the game top
 ================
 */
 void idConsoleLocal::DrawNotify() {
-	int		x, v;
+	int		notifyColumn, v;
 	short	*text_p;
 	int		i;
 	int		time;
@@ -962,15 +962,15 @@ void idConsoleLocal::DrawNotify() {
 		}
 		text_p = text + (i % TOTAL_LINES)*LINE_WIDTH;
 		
-		for ( x = 0; x < LINE_WIDTH; x++ ) {
-			if ( ( text_p[x] & 0xff ) == ' ' ) {
+		for ( notifyColumn = 0; notifyColumn < LINE_WIDTH; notifyColumn++ ) {
+			if ( ( text_p[notifyColumn] & 0xff ) == ' ' ) {
 				continue;
 			}
-			if ( idStr::ColorIndex(text_p[x]>>8) != currentColor ) {
-				currentColor = idStr::ColorIndex(text_p[x]>>8);
+			if ( idStr::ColorIndex(text_p[notifyColumn]>>8) != currentColor ) {
+				currentColor = idStr::ColorIndex(text_p[notifyColumn]>>8);
 				renderSystem->SetColor( idStr::ColorForIndex( currentColor ) );
 			}
-			renderSystem->DrawSmallChar( LOCALSAFE_LEFT + (x+1)*SMALLCHAR_WIDTH, v, text_p[x] & 0xff );
+			renderSystem->DrawSmallChar( LOCALSAFE_LEFT + (notifyColumn+1)*SMALLCHAR_WIDTH, v, text_p[notifyColumn] & 0xff );
 		}
 
 		v += SMALLCHAR_HEIGHT;
@@ -987,7 +987,7 @@ Draws the console with the solid background
 ================
 */
 void idConsoleLocal::DrawSolidConsole( float frac ) {
-	int				i, x;
+	int				i, consoleColumn;
 	float			y;
 	int				rows;
 	short			*text_p;
@@ -1021,9 +1021,9 @@ void idConsoleLocal::DrawSolidConsole( float frac ) {
 	idStr version = va( "%s.%i.%i", ENGINE_VERSION, BUILD_NUMBER, BUILD_NUMBER_MINOR );
 	i = version.Length();
 
-	for ( x = 0; x < i; x++ ) {
-		renderSystem->DrawSmallChar( LOCALSAFE_WIDTH - ( i - x ) * SMALLCHAR_WIDTH, 
-			(lines-(SMALLCHAR_HEIGHT+SMALLCHAR_HEIGHT/4)), version[x] );
+	for ( consoleColumn = 0; consoleColumn < i; consoleColumn++ ) {
+		renderSystem->DrawSmallChar( LOCALSAFE_WIDTH - ( i - consoleColumn ) * SMALLCHAR_WIDTH, 
+			(lines-(SMALLCHAR_HEIGHT+SMALLCHAR_HEIGHT/4)), version[consoleColumn] );
 
 	}
 
@@ -1038,8 +1038,8 @@ void idConsoleLocal::DrawSolidConsole( float frac ) {
 	if ( display != current ) {
 		// draw arrows to show the buffer is backscrolled
 		renderSystem->SetColor( idStr::ColorForIndex( C_COLOR_CYAN ) );
-		for ( x = 0; x < LINE_WIDTH; x += 4 ) {
-			renderSystem->DrawSmallChar( LOCALSAFE_LEFT + (x+1)*SMALLCHAR_WIDTH, idMath::Ftoi( y ), '^' );
+		for ( consoleColumn = 0; consoleColumn < LINE_WIDTH; consoleColumn += 4 ) {
+			renderSystem->DrawSmallChar( LOCALSAFE_LEFT + (consoleColumn+1)*SMALLCHAR_WIDTH, idMath::Ftoi( y ), '^' );
 		}
 		y -= SMALLCHAR_HEIGHT;
 		rows--;
@@ -1047,7 +1047,7 @@ void idConsoleLocal::DrawSolidConsole( float frac ) {
 	
 	row = display;
 
-	if ( x == 0 ) {
+	if ( consoleColumn == 0 ) {
 		row--;
 	}
 
@@ -1065,16 +1065,16 @@ void idConsoleLocal::DrawSolidConsole( float frac ) {
 
 		text_p = text + (row % TOTAL_LINES)*LINE_WIDTH;
 
-		for ( x = 0; x < LINE_WIDTH; x++ ) {
-			if ( ( text_p[x] & 0xff ) == ' ' ) {
+		for ( consoleColumn = 0; consoleColumn < LINE_WIDTH; consoleColumn++ ) {
+			if ( ( text_p[consoleColumn] & 0xff ) == ' ' ) {
 				continue;
 			}
 
-			if ( idStr::ColorIndex(text_p[x]>>8) != currentColor ) {
-				currentColor = idStr::ColorIndex(text_p[x]>>8);
+			if ( idStr::ColorIndex(text_p[consoleColumn]>>8) != currentColor ) {
+				currentColor = idStr::ColorIndex(text_p[consoleColumn]>>8);
 				renderSystem->SetColor( idStr::ColorForIndex( currentColor ) );
 			}
-			renderSystem->DrawSmallChar( LOCALSAFE_LEFT + (x+1)*SMALLCHAR_WIDTH, idMath::Ftoi( y ), text_p[x] & 0xff );
+			renderSystem->DrawSmallChar( LOCALSAFE_LEFT + (consoleColumn+1)*SMALLCHAR_WIDTH, idMath::Ftoi( y ), text_p[consoleColumn] & 0xff );
 		}
 	}
 
@@ -1135,7 +1135,7 @@ void idConsoleLocal::Draw( bool forceFullScreen ) {
 idConsoleLocal::PrintOverlay 
 ========================
 */
-void idConsoleLocal::PrintOverlay( idOverlayHandle &handle, justify_t justify, const char *text, ... ) {
+void idConsoleLocal::PrintOverlay( idOverlayHandle &handle, justify_t justify, const char *overlayFormat, ... ) {
 	if ( handle.index >= 0 && handle.index < overlayText.Num() ) {
 		if ( overlayText[handle.index].time == handle.time ) {
 			return;
@@ -1144,8 +1144,8 @@ void idConsoleLocal::PrintOverlay( idOverlayHandle &handle, justify_t justify, c
 
 	char string[MAX_PRINT_MSG];
 	va_list argptr;
-	va_start( argptr, text );
-	idStr::vsnPrintf( string, sizeof( string ), text, argptr );
+	va_start( argptr, overlayFormat );
+	idStr::vsnPrintf( string, sizeof( string ), overlayFormat, argptr );
 	va_end( argptr );
 
 	overlayText_t &overlay = overlayText.Alloc();
@@ -1164,13 +1164,13 @@ idConsoleLocal::DrawOverlayText
 */
 void idConsoleLocal::DrawOverlayText( float & leftY, float & rightY, float & centerY ) {
 	for ( int i = 0; i < overlayText.Num(); i++ ) {
-		const idStr & text = overlayText[i].text;
+		const idStr & overlayString = overlayText[i].text;
 
 		int maxWidth = 0;
 		int numLines = 0;
-		for ( int j = 0; j < text.Length(); j++ ) {
+		for ( int j = 0; j < overlayString.Length(); j++ ) {
 			int width = 1;
-			for (; j < text.Length() && text[j] != '\n'; j++ ) {
+			for (; j < overlayString.Length() && overlayString[j] != '\n'; j++ ) {
 				width++;
 			}
 			numLines++;
@@ -1195,10 +1195,10 @@ void idConsoleLocal::DrawOverlayText( float & leftY, float & rightY, float & cen
 		}
 
 		idStr singleLine;
-		for ( int j = 0; j < text.Length(); j += singleLine.Length() + 1 ) {
+		for ( int j = 0; j < overlayString.Length(); j += singleLine.Length() + 1 ) {
 			singleLine = "";
-			for ( int k = j; k < text.Length() && text[k] != '\n'; k++ ) {
-				singleLine.Append( text[k] );
+			for ( int k = j; k < overlayString.Length() && overlayString[k] != '\n'; k++ ) {
+				singleLine.Append( overlayString[k] );
 			}
 			if ( overlayText[i].justify == JUSTIFY_LEFT ) {
 				DrawTextLeftAlign( LOCALSAFE_LEFT, leftY, "%s", singleLine.c_str() );
