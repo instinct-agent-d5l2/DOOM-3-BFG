@@ -1292,11 +1292,11 @@ void idTrigger_Flag::Event_Touch( idEntity *other, trace_t *trace ) {
 		if ( !other->IsType( idPlayer::Type ) )
 			return;
 
-		idPlayer * player = static_cast<idPlayer *>(other);
-		if ( player->carryingFlag == false )
+		idPlayer * newPlayer = static_cast<idPlayer *>(other);
+		if ( newPlayer->carryingFlag == false )
 			return;
 
-		if ( team != -1 && ( player->team != team || (player->team != 0 && player->team != 1))  )
+		if ( team != -1 && ( newPlayer->team != team || (newPlayer->team != 0 && newPlayer->team != 1))  )
 			return;
 
 		idItemTeam * flags[2];
@@ -1304,8 +1304,8 @@ void idTrigger_Flag::Event_Touch( idEntity *other, trace_t *trace ) {
 		flags[0] = gameLocal.mpGame.GetTeamFlag( 0 );
 		flags[1] = gameLocal.mpGame.GetTeamFlag( 1 );
 
-		int iFriend = 1 - player->team;			// index to the flag player team wants
-		int iOpp	= player->team;				// index to the flag opp team wants
+		int iFriend = 1 - newPlayer->team;			// index to the flag player team wants
+		int iOpp	= newPlayer->team;				// index to the flag opp team wants
 
 		// flag is captured if :
 		// 1)flag is truely bound to the player
