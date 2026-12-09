@@ -3385,25 +3385,25 @@ const idDict *idGameLocal::FindEntityDefDict( const char *name, bool makeDefault
 idGameLocal::InhibitEntitySpawn
 ================
 */
-bool idGameLocal::InhibitEntitySpawn( idDict &spawnArgs ) {
+bool idGameLocal::InhibitEntitySpawn( idDict &spawnArgsArg ) {
 	
 	bool result = false;
 
 	if ( common->IsMultiplayer() ) {
-		spawnArgs.GetBool( "not_multiplayer", "0", result );
+		spawnArgsArg.GetBool( "not_multiplayer", "0", result );
 	} else if ( g_skill.GetInteger() == 0 ) {
-		spawnArgs.GetBool( "not_easy", "0", result );
+		spawnArgsArg.GetBool( "not_easy", "0", result );
 	} else if ( g_skill.GetInteger() == 1 ) {
-		spawnArgs.GetBool( "not_medium", "0", result );
+		spawnArgsArg.GetBool( "not_medium", "0", result );
 	} else {
-		spawnArgs.GetBool( "not_hard", "0", result );
+		spawnArgsArg.GetBool( "not_hard", "0", result );
 		if ( !result && g_skill.GetInteger() == 3 ) {
-			spawnArgs.GetBool( "not_nightmare", "0", result );
+			spawnArgsArg.GetBool( "not_nightmare", "0", result );
 	}
 	}
 
 	if ( g_skill.GetInteger() == 3 ) { 
-		const char * name = spawnArgs.GetString( "classname" );
+		const char * name = spawnArgsArg.GetString( "classname" );
 		// _D3XP :: remove moveable medkit packs also
 		if ( idStr::Icmp( name, "item_medkit" ) == 0 || idStr::Icmp( name, "item_medkit_small" ) == 0 ||
 			 idStr::Icmp( name, "moveable_item_medkit" ) == 0 || idStr::Icmp( name, "moveable_item_medkit_small" ) == 0 ) {
@@ -3413,7 +3413,7 @@ bool idGameLocal::InhibitEntitySpawn( idDict &spawnArgs ) {
 	}
 
 	if ( common->IsMultiplayer() ) {
-		const char * name = spawnArgs.GetString( "classname" );
+		const char * name = spawnArgsArg.GetString( "classname" );
 		if ( idStr::Icmp( name, "weapon_bfg" ) == 0 || idStr::Icmp( name, "weapon_soulcube" ) == 0 ) {
 			result = true;
 		}
@@ -3816,7 +3816,7 @@ void idGameLocal::RadiusDamage( const idVec3 &origin, idEntity *inflictor, idEnt
 	int			numListedEntities;
 	idBounds	bounds;
 	idVec3 		v, damagePoint, dir;
-	int			i, e, damage, radius, push;
+	int			i, e, damage, radius, pushMagnitude;
 
 	const idDict *damageDef = FindEntityDefDict( damageDefName, false );
 	if ( !damageDef ) {
@@ -3826,7 +3826,7 @@ void idGameLocal::RadiusDamage( const idVec3 &origin, idEntity *inflictor, idEnt
 
 	damageDef->GetInt( "damage", "20", damage );
 	damageDef->GetInt( "radius", "50", radius );
-	damageDef->GetInt( "push", va( "%d", damage * 100 ), push );
+	damageDef->GetInt( "push", va( "%d", damage * 100 ), pushMagnitude );
 	damageDef->GetFloat( "attackerDamageScale", "0.5", attackerDamageScale );
 	damageDef->GetFloat( "attackerPushScale", "0", attackerPushScale );
 
@@ -3935,8 +3935,8 @@ void idGameLocal::RadiusDamage( const idVec3 &origin, idEntity *inflictor, idEnt
 	}
 
 	// push physics objects
-	if ( push ) {
-		RadiusPush( origin, radius, push * dmgPower, attacker, ignorePush, attackerPushScale, false );
+	if ( pushMagnitude ) {
+		RadiusPush( origin, radius, pushMagnitude * dmgPower, attacker, ignorePush, attackerPushScale, false );
 	}
 }
 
