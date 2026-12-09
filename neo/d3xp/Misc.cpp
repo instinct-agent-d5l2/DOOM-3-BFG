@@ -117,12 +117,12 @@ idPlayerStart::ClientReceiveEvent
 ================
 */
 bool idPlayerStart::ClientReceiveEvent( int event, int time, const idBitMsg &msg ) {
-	int entityNumber;
+	int playerEntityNumber;
 
 	switch( event ) {
 		case EVENT_TELEPORTPLAYER: {
-			entityNumber = msg.ReadBits( GENTITYNUM_BITS );
-			idPlayer *player = static_cast<idPlayer *>( gameLocal.entities[entityNumber] );
+			playerEntityNumber = msg.ReadBits( GENTITYNUM_BITS );
+			idPlayer *player = static_cast<idPlayer *>( gameLocal.entities[playerEntityNumber] );
 			if ( player != NULL && player->IsType( idPlayer::Type ) ) {
 				Event_TeleportPlayer( player );
 			}
