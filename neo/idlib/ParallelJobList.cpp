@@ -958,9 +958,9 @@ idJobThread::~idJobThread() {
 idJobThread::Start
 ========================
 */
-void idJobThread::Start( core_t core, unsigned int threadNum ) {
-	this->threadNum = threadNum;
-	StartWorkerThread( va( "JobListProcessor_%d", threadNum ), core, THREAD_NORMAL, JOB_THREAD_STACK_SIZE );
+void idJobThread::Start( core_t core, unsigned int workerThreadNum ) {
+	this->threadNum = workerThreadNum;
+	StartWorkerThread( va( "JobListProcessor_%d", workerThreadNum ), core, THREAD_NORMAL, JOB_THREAD_STACK_SIZE );
 }
 
 /*
