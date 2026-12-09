@@ -133,28 +133,28 @@ void idItem::Restore( idRestoreGame *savefile ) {
 idItem::UpdateRenderEntity
 ================
 */
-bool idItem::UpdateRenderEntity( renderEntity_s *renderEntity, const renderView_t *renderView ) const {
+bool idItem::UpdateRenderEntity( renderEntity_s *itemRenderEntity, const renderView_t *itemRenderView ) const {
 
-	if ( lastRenderViewTime == renderView->time[timeGroup] ) {
+	if ( lastRenderViewTime == itemRenderView->time[timeGroup] ) {
 		return false;
 	}
 
-	lastRenderViewTime = renderView->time[timeGroup];
+	lastRenderViewTime = itemRenderView->time[timeGroup];
 
 	// check for glow highlighting if near the center of the view
-	idVec3 dir = renderEntity->origin - renderView->vieworg;
+	idVec3 dir = itemRenderEntity->origin - itemRenderView->vieworg;
 	dir.Normalize();
-	float d = dir * renderView->viewaxis[0];
+	float d = dir * itemRenderView->viewaxis[0];
 
 	// two second pulse cycle
-	float cycle = ( renderView->time[timeGroup] - inViewTime ) / 2000.0f;
+	float cycle = ( itemRenderView->time[timeGroup] - inViewTime ) / 2000.0f;
 
 	if ( d > 0.94f ) {
 		if ( !inView ) {
 			inView = true;
 			if ( cycle > lastCycle ) {
 				// restart at the beginning
-				inViewTime = renderView->time[timeGroup];
+				inViewTime = itemRenderView->time[timeGroup];
 				cycle = 0.0f;
 			}
 		}
@@ -167,19 +167,19 @@ bool idItem::UpdateRenderEntity( renderEntity_s *renderEntity, const renderView_
 
 	// fade down after the last pulse finishes 
 	if ( !inView && cycle > lastCycle ) {
-		renderEntity->shaderParms[4] = 0.0f;
+		itemRenderEntity->shaderParms[4] = 0.0f;
 	} else {
 		// pulse up in 1/4 second
 		cycle -= (int)cycle;
 		if ( cycle < 0.1f ) {
-			renderEntity->shaderParms[4] = cycle * 10.0f;
+			itemRenderEntity->shaderParms[4] = cycle * 10.0f;
 		} else if ( cycle < 0.2f ) {
-			renderEntity->shaderParms[4] = 1.0f;
+			itemRenderEntity->shaderParms[4] = 1.0f;
 		} else if ( cycle < 0.3f ) {
-			renderEntity->shaderParms[4] = 1.0f - ( cycle - 0.2f ) * 10.0f;
+			itemRenderEntity->shaderParms[4] = 1.0f - ( cycle - 0.2f ) * 10.0f;
 		} else {
 			// stay off between pulses
-			renderEntity->shaderParms[4] = 0.0f;
+			itemRenderEntity->shaderParms[4] = 0.0f;
 		}
 	}
 
@@ -1271,10 +1271,10 @@ void idItemTeam::SpawnNugget( idVec3 pos ) {
 	velocity *= spawnArgs.GetFloat("nugget_velocity", "1" );
 
 	idEntity * ent = idMoveableItem::DropItem( nuggetName, pos, GetPhysics()->GetAxis(), angle.ToMat3()*idVec3(velocity, velocity, velocity), 0, spawnArgs.GetInt("nugget_removedelay") );
-	idPhysics_RigidBody * physics = static_cast<idPhysics_RigidBody *>( ent->GetPhysics() );
+	idPhysics_RigidBody * nuggetPhysics = static_cast<idPhysics_RigidBody *>( ent->GetPhysics() );
 
-	if ( physics != NULL && physics->IsType( idPhysics_RigidBody::Type ) ) {
-		physics->DisableImpact();
+	if ( nuggetPhysics != NULL && nuggetPhysics->IsType( idPhysics_RigidBody::Type ) ) {
+		nuggetPhysics->DisableImpact();
 	}
 }
 
@@ -1928,8 +1928,8 @@ void idMoveableItem::Gib( const idVec3 &dir, const char *damageDefName ) {
 	// spawn smoke puff
 	const char *smokeName = spawnArgs.GetString( "smoke_gib" );
 	if ( *smokeName != '\0' ) {
-		const idDeclParticle *smoke = static_cast<const idDeclParticle *>( declManager->FindType( DECL_PARTICLE, smokeName ) );
-		gameLocal.smokeParticles->EmitSmoke( smoke, gameLocal.time, gameLocal.random.CRandomFloat(), renderEntity.origin, renderEntity.axis, timeGroup /*_D3XP*/ );
+		const idDeclParticle *gibSmoke = static_cast<const idDeclParticle *>( declManager->FindType( DECL_PARTICLE, smokeName ) );
+		gameLocal.smokeParticles->EmitSmoke( gibSmoke, gameLocal.time, gameLocal.random.CRandomFloat(), renderEntity.origin, renderEntity.axis, timeGroup /*_D3XP*/ );
 	}
 	// remove the entity
 	PostEventMS( &EV_Remove, 0 );
