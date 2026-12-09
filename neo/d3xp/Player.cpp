@@ -2750,13 +2750,13 @@ use normal spawn selection.
 */
 void idPlayer::SelectInitialSpawnPoint( idVec3 &origin, idAngles &angles ) {
 	idEntity *spot;
-	idStr skin;
+	idStr newSkin;
 
 	spot = gameLocal.SelectInitialSpawnPoint( this );
 
 	// set the player skin from the spawn location
-	if ( spot->spawnArgs.GetString( "skin", NULL, skin ) ) {
-		spawnArgs.Set( "spawn_skin", skin );
+	if ( spot->spawnArgs.GetString( "skin", NULL, newSkin ) ) {
+		spawnArgs.Set( "spawn_skin", newSkin );
 	}
 
 	// activate the spawn locations targets
@@ -2996,10 +2996,10 @@ void idPlayer::UpdateHudStats( idMenuHandler_HUD * _hudManager ) {
 	
 	if ( _hudManager && _hudManager->GetHud() ) {
 		
-		idMenuScreen_HUD * hud = _hudManager->GetHud();
-		hud->UpdateHealthArmor( this );
-		hud->UpdateStamina( this );
-		hud->UpdateWeaponInfo( this );
+		idMenuScreen_HUD * newHud = _hudManager->GetHud();
+		newHud->UpdateHealthArmor( this );
+		newHud->UpdateStamina( this );
+		newHud->UpdateWeaponInfo( this );
 
 		if ( inventory.weaponPulse ) {
 			UpdateHudWeapon();
@@ -3008,13 +3008,13 @@ void idPlayer::UpdateHudStats( idMenuHandler_HUD * _hudManager ) {
 
 		if ( gameLocal.mpGame.IsGametypeFlagBased() )
 		{
-			hud->SetFlagState( 0, gameLocal.mpGame.GetFlagStatus( 0 ) );
-			hud->SetFlagState( 1, gameLocal.mpGame.GetFlagStatus( 1 ) );
+			newHud->SetFlagState( 0, gameLocal.mpGame.GetFlagStatus( 0 ) );
+			newHud->SetFlagState( 1, gameLocal.mpGame.GetFlagStatus( 1 ) );
 
-			hud->SetTeamScore( 0, gameLocal.mpGame.GetFlagPoints( 0 ) );
-			hud->SetTeamScore( 1, gameLocal.mpGame.GetFlagPoints( 1 ) );
+			newHud->SetTeamScore( 0, gameLocal.mpGame.GetFlagPoints( 0 ) );
+			newHud->SetTeamScore( 1, gameLocal.mpGame.GetFlagPoints( 1 ) );
 
-			hud->SetTeam( team );
+			newHud->SetTeam( team );
 		}
 
 	}
@@ -3220,29 +3220,29 @@ void idPlayer::DrawHUD( idMenuHandler_HUD * _hudManager ) {
 		// laser sight model instead
 		if ( _hudManager && _hudManager->GetHud() ) {
 
-			idMenuScreen_HUD * hud = _hudManager->GetHud();
+			idMenuScreen_HUD * newHud = _hudManager->GetHud();
 
 			if ( weapon.GetEntity()->ShowCrosshair() && !IsGameStereoRendered() ) {
 				if ( weapon.GetEntity()->GetGrabberState() == 1 || weapon.GetEntity()->GetGrabberState() == 2 ) {
-					hud->SetCursorState( this, CURSOR_GRABBER, 1 );
-					hud->SetCursorState( this, CURSOR_IN_COMBAT, 0 );
+					newHud->SetCursorState( this, CURSOR_GRABBER, 1 );
+					newHud->SetCursorState( this, CURSOR_IN_COMBAT, 0 );
 				} else {
-					hud->SetCursorState( this, CURSOR_GRABBER, 0 );
-					hud->SetCursorState( this, CURSOR_IN_COMBAT, 1 );
+					newHud->SetCursorState( this, CURSOR_GRABBER, 0 );
+					newHud->SetCursorState( this, CURSOR_IN_COMBAT, 1 );
 				}
 			} else {
-				hud->SetCursorState( this, CURSOR_NONE, 1 );
+				newHud->SetCursorState( this, CURSOR_NONE, 1 );
 			}
 
-			hud->UpdateCursorState();
+			newHud->UpdateCursorState();
 
 		}
 	} else if ( _hudManager && _hudManager->GetHud() ) {
 
-		idMenuScreen_HUD * hud = _hudManager->GetHud();
+		idMenuScreen_HUD * newHud = _hudManager->GetHud();
 
-		hud->SetCursorState( this, CURSOR_NONE, 1 );
-		hud->UpdateCursorState();
+		newHud->SetCursorState( this, CURSOR_NONE, 1 );
+		newHud->UpdateCursorState();
 	}
 }
 
