@@ -548,7 +548,7 @@ void idMenuScreen_Shell_Leaderboards::RefreshLeaderboard() {
 	bool upArrow = false;
 	bool downArrow = false;
 
-	int focusIndex = -1;
+	int listingFocusIndex = -1;
 	idList< idList< idStr, TAG_IDLIB_LIST_MENU >, TAG_IDLIB_LIST_MENU > lbListings;
 
 	if ( !lbCache->IsLoadingNewLeaderboard() && lbCache->GetErrorCode() == LEADERBOARD_DISPLAY_ERROR_NONE ) {
@@ -566,7 +566,7 @@ void idMenuScreen_Shell_Leaderboards::RefreshLeaderboard() {
 			}
 
 			if ( lbCache->GetEntryIndex() == addIndex ) {
-				focusIndex = addIndex;
+				listingFocusIndex = addIndex;
 			}
 
 			lbListings.Append( values );
@@ -586,8 +586,8 @@ void idMenuScreen_Shell_Leaderboards::RefreshLeaderboard() {
 		lbHeading->SetStrokeInfo( true, 0.75f, 1.75f );
 	}
 
-	if ( focusIndex >= 0 ) {
-		options->SetFocusIndex( focusIndex );
+	if ( listingFocusIndex >= 0 ) {
+		options->SetFocusIndex( listingFocusIndex );
 	}
 
 	if ( btnPageDwn != NULL && btnPageDwn->GetSprite() != NULL ) {
