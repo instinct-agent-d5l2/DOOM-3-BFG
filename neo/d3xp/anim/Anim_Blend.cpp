@@ -108,10 +108,10 @@ idAnim::~idAnim() {
 idAnim::SetAnim
 =====================
 */
-void idAnim::SetAnim( const idDeclModelDef *modelDef, const char *sourcename, const char *animname, int num, const idMD5Anim *md5anims[ ANIM_MaxSyncedAnims ] ) {
+void idAnim::SetAnim( const idDeclModelDef *sourceModelDef, const char *sourcename, const char *animname, int num, const idMD5Anim *md5anims[ ANIM_MaxSyncedAnims ] ) {
 	int i;
 
-	this->modelDef = modelDef;
+	this->modelDef = sourceModelDef;
 
 	for( i = 0; i < numAnims; i++ ) {
 		anims[ i ]->DecreaseRefs();
