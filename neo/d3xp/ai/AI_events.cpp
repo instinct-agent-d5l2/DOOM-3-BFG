@@ -625,7 +625,7 @@ idAI::Event_LaunchMissile
 */
 void idAI::Event_LaunchMissile( const idVec3 &org, const idAngles &ang ) {
 	idVec3		start;
-	trace_t		tr;
+	trace_t		projectileTrace;
 	idBounds	projBounds;
 	const idClipModel *projClip;
 	idMat3		axis;
@@ -661,14 +661,14 @@ void idAI::Event_LaunchMissile( const idVec3 &org, const idAngles &ang ) {
 		start = ownerBounds.GetCenter();
 	}
 
-	gameLocal.clip.Translation( tr, start, org, projClip, projClip->GetAxis(), MASK_SHOT_RENDERMODEL, this );
+	gameLocal.clip.Translation( projectileTrace, start, org, projClip, projClip->GetAxis(), MASK_SHOT_RENDERMODEL, this );
 
 	// launch the projectile
 	idThread::ReturnEntity( projectile.GetEntity() );
-	projectile.GetEntity()->Launch( tr.endpos, axis[ 0 ], vec3_origin );
+	projectile.GetEntity()->Launch( projectileTrace.endpos, axis[ 0 ], vec3_origin );
 	projectile = NULL;
 
-	TriggerWeaponEffects( tr.endpos );
+	TriggerWeaponEffects( projectileTrace.endpos );
 
 	lastAttackTime = gameLocal.time;
 }
