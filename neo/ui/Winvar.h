@@ -156,11 +156,11 @@ public:
 	virtual void Init(const char *_name, idWindow *win) {
 		idWinVar::Init(_name, win);
 		if (guiDict) {
-			const char * name = GetName();
-			if ( name[0] == 0 ) {
+			const char * varName = GetName();
+			if ( varName[0] == 0 ) {
 				data = "";
 			} else {
-				data = guiDict->GetString( name );
+				data = guiDict->GetString( varName );
 			}
 		} 
 	}
