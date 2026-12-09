@@ -952,23 +952,23 @@ void idIK_Reach::Restore( idRestoreGame *savefile ) {
 idIK_Reach::Init
 ================
 */
-bool idIK_Reach::Init( idEntity *self, const char *anim, const idVec3 &modelOffset ) {
+bool idIK_Reach::Init( idEntity *ownerEntity, const char *anim, const idVec3 &ownerModelOffset ) {
 	int i;
 	const char *jointName;
 	idTraceModel trm;
 	idVec3 dir, handOrigin, elbowOrigin, shoulderOrigin, dirOrigin;
 	idMat3 axis, handAxis, elbowAxis, shoulderAxis;
 
-	if ( !self ) {
+	if ( !ownerEntity ) {
 		return false;
 	}
 
-	numArms = Min( self->spawnArgs.GetInt( "ik_numArms", "0" ), MAX_ARMS );
+	numArms = Min( ownerEntity->spawnArgs.GetInt( "ik_numArms", "0" ), MAX_ARMS );
 	if ( numArms == 0 ) {
 		return true;
 	}
 
-	if ( !idIK::Init( self, anim, modelOffset ) ) {
+	if ( !idIK::Init( ownerEntity, anim, ownerModelOffset ) ) {
 		return false;
 	}
 
@@ -976,32 +976,32 @@ bool idIK_Reach::Init( idEntity *self, const char *anim, const idVec3 &modelOffs
 	idJointMat *joints = ( idJointMat * )_alloca16( numJoints * sizeof( joints[0] ) );
 
 	// create the animation frame used to setup the IK
-	gameEdit->ANIM_CreateAnimFrame( animator->ModelHandle(), animator->GetAnim( modifiedAnim )->MD5Anim( 0 ), numJoints, joints, 1, animator->ModelDef()->GetVisualOffset() + modelOffset, animator->RemoveOrigin() );
+	gameEdit->ANIM_CreateAnimFrame( animator->ModelHandle(), animator->GetAnim( modifiedAnim )->MD5Anim( 0 ), numJoints, joints, 1, animator->ModelDef()->GetVisualOffset() + ownerModelOffset, animator->RemoveOrigin() );
 
 	enabledArms = 0;
 
 	// get all the joints
 	for ( i = 0; i < numArms; i++ ) {
 
-		jointName = self->spawnArgs.GetString( va( "ik_hand%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_hand%d", i+1 ) );
 		handJoints[i] = animator->GetJointHandle( jointName );
 		if ( handJoints[i] == INVALID_JOINT ) {
 			gameLocal.Error( "idIK_Reach::Init: invalid hand joint '%s'", jointName );
 		}
 
-		jointName = self->spawnArgs.GetString( va( "ik_elbow%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_elbow%d", i+1 ) );
 		elbowJoints[i] = animator->GetJointHandle( jointName );
 		if ( elbowJoints[i] == INVALID_JOINT ) {
 			gameLocal.Error( "idIK_Reach::Init: invalid elbow joint '%s'\n", jointName );
 		}
 
-		jointName = self->spawnArgs.GetString( va( "ik_shoulder%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_shoulder%d", i+1 ) );
 		shoulderJoints[i] = animator->GetJointHandle( jointName );
 		if ( shoulderJoints[i] == INVALID_JOINT ) {
 			gameLocal.Error( "idIK_Reach::Init: invalid shoulder joint '%s'\n", jointName );
 		}
 
-		jointName = self->spawnArgs.GetString( va( "ik_elbowDir%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_elbowDir%d", i+1 ) );
 		dirJoints[i] = animator->GetJointHandle( jointName );
 
 		enabledArms |= 1 << i;
