@@ -828,9 +828,9 @@ void gameError( const char *fmt, ... ) {
 idGameLocal::SetServerGameTimeMs
 ========================
 */
-void idGameLocal::SetServerGameTimeMs( const int time ) {
+void idGameLocal::SetServerGameTimeMs( const int serverTimeMs ) {
 	previousServerTime = this->serverTime;
-	this->serverTime = time;
+	this->serverTime = serverTimeMs;
 }
 
 /*
