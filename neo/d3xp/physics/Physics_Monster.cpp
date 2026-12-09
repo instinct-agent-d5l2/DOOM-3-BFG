@@ -127,21 +127,21 @@ idPhysics_Monster::StepMove
   the velocity is clipped conform any collisions
 =====================
 */
-monsterMoveResult_t idPhysics_Monster::StepMove( idVec3 &start, idVec3 &velocity, const idVec3 &delta ) {
-	trace_t tr;
+monsterMoveResult_t idPhysics_Monster::StepMove( idVec3 &start, idVec3 &velocity, const idVec3 &moveDeltaArg ) {
+	trace_t monsterTrace;
 	idVec3 up, down, noStepPos, noStepVel, stepPos, stepVel;
 	monsterMoveResult_t result1, result2;
 	float	stepdist;
 	float	nostepdist;
 
-	if ( delta == vec3_origin ) {
+	if ( moveDeltaArg == vec3_origin ) {
 		return MM_OK;
 	}
 
 	// try to move without stepping up
 	noStepPos = start;
 	noStepVel = velocity;
-	result1 = SlideMove( noStepPos, noStepVel, delta );
+	result1 = SlideMove( noStepPos, noStepVel, moveDeltaArg );
 	if ( result1 == MM_OK ) {
 		velocity = noStepVel;
 		if ( gravityNormal == vec3_zero ) {
@@ -151,9 +151,9 @@ monsterMoveResult_t idPhysics_Monster::StepMove( idVec3 &start, idVec3 &velocity
 
 		// try to step down so that we walk down slopes and stairs at a normal rate
 		down = noStepPos + gravityNormal * maxStepHeight;
-		gameLocal.clip.Translation( tr, noStepPos, down, clipModel, clipModel->GetAxis(), clipMask, self );
-		if ( tr.fraction < 1.0f ) {
-			start = tr.endpos;
+		gameLocal.clip.Translation( monsterTrace, noStepPos, down, clipModel, clipModel->GetAxis(), clipMask, self );
+		if ( monsterTrace.fraction < 1.0f ) {
+			start = monsterTrace.endpos;
 			return MM_STEPPED;
 		} else {
 			start = noStepPos;
@@ -164,8 +164,8 @@ monsterMoveResult_t idPhysics_Monster::StepMove( idVec3 &start, idVec3 &velocity
 	if ( blockingEntity && blockingEntity->IsType( idActor::Type ) ) {
 		// try to step down in case walking into an actor while going down steps
 		down = noStepPos + gravityNormal * maxStepHeight;
-		gameLocal.clip.Translation( tr, noStepPos, down, clipModel, clipModel->GetAxis(), clipMask, self );
-		start = tr.endpos;
+		gameLocal.clip.Translation( monsterTrace, noStepPos, down, clipModel, clipModel->GetAxis(), clipMask, self );
+		start = monsterTrace.endpos;
 		velocity = noStepVel;
 		return MM_BLOCKED;
 	}
@@ -176,17 +176,17 @@ monsterMoveResult_t idPhysics_Monster::StepMove( idVec3 &start, idVec3 &velocity
 
 	// try to step up
 	up = start - gravityNormal * maxStepHeight;
-	gameLocal.clip.Translation( tr, start, up, clipModel, clipModel->GetAxis(), clipMask, self );
-	if ( tr.fraction == 0.0f ) {
+	gameLocal.clip.Translation( monsterTrace, start, up, clipModel, clipModel->GetAxis(), clipMask, self );
+	if ( monsterTrace.fraction == 0.0f ) {
 		start = noStepPos;
 		velocity = noStepVel;
 		return result1;
 	}
 
 	// try to move at the stepped up position
-	stepPos = tr.endpos;
+	stepPos = monsterTrace.endpos;
 	stepVel = velocity;
-	result2 = SlideMove( stepPos, stepVel, delta );
+	result2 = SlideMove( stepPos, stepVel, moveDeltaArg );
 	if ( result2 == MM_BLOCKED ) {
 		start = noStepPos;
 		velocity = noStepVel;
@@ -195,13 +195,13 @@ monsterMoveResult_t idPhysics_Monster::StepMove( idVec3 &start, idVec3 &velocity
 
 	// step down again
 	down = stepPos + gravityNormal * maxStepHeight;
-	gameLocal.clip.Translation( tr, stepPos, down, clipModel, clipModel->GetAxis(), clipMask, self );
-	stepPos = tr.endpos;
+	gameLocal.clip.Translation( monsterTrace, stepPos, down, clipModel, clipModel->GetAxis(), clipMask, self );
+	stepPos = monsterTrace.endpos;
 
 	// if the move is further without stepping up, or the slope is too steap, don't step up
 	nostepdist = ( noStepPos - start ).LengthSqr();
 	stepdist = ( stepPos - start ).LengthSqr();
-	if ( ( nostepdist >= stepdist ) || ( ( tr.c.normal * -gravityNormal ) < minFloorCosine ) ) {
+	if ( ( nostepdist >= stepdist ) || ( ( monsterTrace.c.normal * -gravityNormal ) < minFloorCosine ) ) {
 		start = noStepPos;
 		velocity = noStepVel;
 		return MM_SLIDING;
