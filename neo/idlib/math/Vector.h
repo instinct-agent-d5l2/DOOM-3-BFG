@@ -395,10 +395,10 @@ extern idVec3 vec3_origin;
 ID_INLINE idVec3::idVec3() {
 }
 
-ID_INLINE idVec3::idVec3( const float x, const float y, const float z ) {
-	this->x = x;
-	this->y = y;
-	this->z = z;
+ID_INLINE idVec3::idVec3( const float newX, const float newY, const float newZ ) {
+	this->x = newX;
+	this->y = newY;
+	this->z = newZ;
 }
 
 ID_INLINE float idVec3::operator[]( const int index ) const {
@@ -824,8 +824,8 @@ public:
 	float			w;
 
 					idVec4() { }
-					explicit idVec4( const float x ) { Set( x, x, x, x ); }
-					explicit idVec4( const float x, const float y, const float z, const float w ) { Set( x, y, z, w ); }
+					explicit idVec4( const float newX ) { Set( newX, newX, newX, newX ); }
+					explicit idVec4( const float newX, const float newY, const float newZ, const float newW ) { Set( newX, newY, newZ, newW ); }
 
 	void 			Set( const float x, const float y, const float z, const float w );
 	void			Zero();
@@ -1112,12 +1112,12 @@ ID_INLINE idVec5::idVec5( const idVec3 &xyz, const idVec2 &st ) {
 	t = st[1];
 }
 
-ID_INLINE idVec5::idVec5( const float x, const float y, const float z, const float s, const float t ) {
-	this->x = x;
-	this->y = y;
-	this->z = z;
-	this->s = s;
-	this->t = t;
+ID_INLINE idVec5::idVec5( const float newX, const float newY, const float newZ, const float newS, const float newT ) {
+	this->x = newX;
+	this->y = newY;
+	this->z = newZ;
+	this->s = newS;
+	this->t = newT;
 }
 
 ID_INLINE float idVec5::operator[]( int index ) const {
