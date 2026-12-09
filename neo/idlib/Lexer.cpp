@@ -917,7 +917,7 @@ int idLexer::ReadToken( idToken *lexerTokenArg ) {
 	// if there is a token available (from unreadToken)
 	if ( tokenavailable ) {
 		tokenavailable = 0;
-		*lexerTokenArg = idLexer::lexerTokenArg;
+		*lexerTokenArg = idLexer::token;
 		return 1;
 	}
 	// save script pointer
@@ -1249,7 +1249,7 @@ void idLexer::UnreadToken( const idToken *lexerTokenArg ) {
 	if ( idLexer::tokenavailable ) {
 		idLib::common->FatalError( "idLexer::unreadToken, unread token twice\n" );
 	}
-	idLexer::lexerTokenArg = *lexerTokenArg;
+	idLexer::token = *lexerTokenArg;
 	idLexer::tokenavailable = 1;
 }
 
@@ -1738,11 +1738,11 @@ int idLexer::LoadFile( const char *sourceFilename, bool OSPath ) {
 	buf[sourceLength] = '\0';
 	fp->Read( buf, sourceLength );
 	idLexer::fileTime = fp->Timestamp();
-	idLexer::sourceFilename = fp->GetFullPath();
+	idLexer::filename = fp->GetFullPath();
 	idLib::fileSystem->CloseFile( fp );
 
 	idLexer::buffer = buf;
-	idLexer::sourceLength = sourceLength;
+	idLexer::length = sourceLength;
 	// pointer in script buffer
 	idLexer::script_p = idLexer::buffer;
 	// pointer in script buffer before reading token
@@ -1772,7 +1772,7 @@ int idLexer::LoadMemory( const char *ptr, int sourceLength, const char *name, in
 	idLexer::filename = name;
 	idLexer::buffer = ptr;
 	idLexer::fileTime = 0;
-	idLexer::sourceLength = sourceLength;
+	idLexer::length = sourceLength;
 	// pointer in script buffer
 	idLexer::script_p = idLexer::buffer;
 	// pointer in script buffer before reading token
