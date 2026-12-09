@@ -98,9 +98,9 @@ void idForce_Grab::Init( float dampingValue ) {
 idForce_Grab::SetPhysics
 ================
 */
-void idForce_Grab::SetPhysics( idPhysics *phys, int id, const idVec3 &goal ) {
+void idForce_Grab::SetPhysics( idPhysics *phys, int forceId, const idVec3 &goal ) {
 	this->physics = phys;
-	this->id = id;
+	this->id = forceId;
 	this->goalPosition = goal;
 }
 
