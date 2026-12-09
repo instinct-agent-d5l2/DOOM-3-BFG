@@ -44,9 +44,9 @@ public:
 
 	void				Init( const int startTime, const int duration, const type &startValue, const type &endValue );
 	void				SetStartTime( int time ) { this->startTime = time; }
-	void				SetDuration( int duration ) { this->duration = duration; }
-	void				SetStartValue( const type &startValue ) { this->startValue = startValue; }
-	void				SetEndValue( const type &endValue ) { this->endValue = endValue; }
+	void				SetDuration( int newDuration ) { this->duration = newDuration; }
+	void				SetStartValue( const type &newStartValue ) { this->startValue = newStartValue; }
+	void				SetEndValue( const type &newEndValue ) { this->endValue = newEndValue; }
 
 	type				GetCurrentValue( int time ) const;
 	bool				IsDone( int time ) const { return ( time >= startTime + duration ); }
