@@ -215,8 +215,7 @@ void idGrabber::SetDragDistance( float dist ) {
 idGrabber::StartDrag
 ==============
 */
-void idGrabber::StartDrag( idEntity *grabEnt, int id ) {
-	int clipModelId = id;
+void idGrabber::StartDrag( idEntity *grabEnt, int clipModelId ) {
 	idPlayer *thePlayer = owner.GetEntity();
 
 	holdingAF = false;
