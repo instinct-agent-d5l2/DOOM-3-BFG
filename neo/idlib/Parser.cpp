@@ -349,14 +349,14 @@ void idParser::Warning( const char *str, ... ) const {
 idParser::PushIndent
 ================
 */
-void idParser::PushIndent( int type, int skip ) {
+void idParser::PushIndent( int type, int skipFlag ) {
 	indent_t *indent;
 
 	indent = (indent_t *) Mem_Alloc(sizeof(indent_t), TAG_IDLIB_PARSER);
 	indent->type = type;
 	indent->script = idParser::scriptstack;
-	indent->skip = (skip != 0);
-	idParser::skip += indent->skip;
+	indent->skip = (skipFlag != 0);
+	idParser::skipFlag += indent->skip;
 	indent->next = idParser::indentstack;
 	idParser::indentstack = indent;
 }
@@ -366,11 +366,11 @@ void idParser::PushIndent( int type, int skip ) {
 idParser::PopIndent
 ================
 */
-void idParser::PopIndent( int *type, int *skip ) {
+void idParser::PopIndent( int *type, int *skipFlag ) {
 	indent_t *indent;
 
 	*type = 0;
-	*skip = 0;
+	*skipFlag = 0;
 
 	indent = idParser::indentstack;
 	if (!indent) return;
@@ -381,9 +381,9 @@ void idParser::PopIndent( int *type, int *skip ) {
 	}
 
 	*type = indent->type;
-	*skip = indent->skip;
+	*skipFlag = indent->skip;
 	idParser::indentstack = idParser::indentstack->next;
-	idParser::skip -= indent->skip;
+	idParser::skipFlag -= indent->skip;
 	Mem_Free( indent );
 }
 
@@ -414,7 +414,7 @@ idParser::ReadSourceToken
 int idParser::ReadSourceToken( idToken *token ) {
 	idToken *t;
 	idLexer *script;
-	int type, skip, changedScript;
+	int type, skipFlag, changedScript;
 
 	if ( !idParser::scriptstack ) {
 		idLib::common->FatalError( "idParser::ReadSourceToken: not loaded" );
@@ -438,7 +438,7 @@ int idParser::ReadSourceToken( idToken *token ) {
 			// remove all indents of the script
 			while( idParser::indentstack && idParser::indentstack->script == idParser::scriptstack ) {
 				idParser::Warning( "missing #endif" );
-				idParser::PopIndent( &type, &skip );
+				idParser::PopIndent( &type, &skipFlag );
 			}
 			changedScript = 1;
 		}
@@ -576,14 +576,14 @@ int idParser::ReadDefineParms( define_t *define, idToken **parms, int maxparms )
 idParser::StringizeTokens
 ================
 */
-int idParser::StringizeTokens( idToken *tokens, idToken *token ) {
+int idParser::StringizeTokens( idToken *tokenList, idToken *token ) {
 	idToken *t;
 
 	token->type = TT_STRING;
 	token->whiteSpaceStart_p = NULL;
 	token->whiteSpaceEnd_p = NULL;
 	(*token) = "";
-	for ( t = tokens; t; t = t->next ) {
+	for ( t = tokenList; t; t = t->next ) {
 		token->Append( t->c_str() );
 	}
 	return true;
@@ -1231,7 +1231,7 @@ idParser::Directive_if_def
 int idParser::Directive_if_def( int type ) {
 	idToken token;
 	define_t *d;
-	int skip;
+	int skipFlag;
 
 	if ( !idParser::ReadLine( &token ) ) {
 		idParser::Error( "#ifdef without name" );
@@ -1243,8 +1243,8 @@ int idParser::Directive_if_def( int type ) {
 		return false;
 	}
 	d = FindHashedDefine(idParser::definehash, token.c_str());
-	skip = (type == INDENT_IFDEF) == (d == NULL);
-	idParser::PushIndent( type, skip );
+	skipFlag = (type == INDENT_IFDEF) == (d == NULL);
+	idParser::PushIndent( type, skipFlag );
 	return true;
 }
 
@@ -1272,9 +1272,9 @@ idParser::Directive_else
 ================
 */
 int idParser::Directive_else() {
-	int type, skip;
+	int type, skipFlag;
 
-	idParser::PopIndent( &type, &skip );
+	idParser::PopIndent( &type, &skipFlag );
 	if (!type) {
 		idParser::Error( "misplaced #else" );
 		return false;
@@ -1283,7 +1283,7 @@ int idParser::Directive_else() {
 		idParser::Error( "#else after #else" );
 		return false;
 	}
-	idParser::PushIndent( INDENT_ELSE, !skip );
+	idParser::PushIndent( INDENT_ELSE, !skipFlag );
 	return true;
 }
 
@@ -1293,9 +1293,9 @@ idParser::Directive_endif
 ================
 */
 int idParser::Directive_endif() {
-	int type, skip;
+	int type, skipFlag;
 
-	idParser::PopIndent( &type, &skip );
+	idParser::PopIndent( &type, &skipFlag );
 	if (!type) {
 		idParser::Error( "misplaced #endif" );
 		return false;
@@ -1389,7 +1389,7 @@ int PC_OperatorPriority(int op) {
 
 #define FreeOperator(op)
 
-int idParser::EvaluateTokens( idToken *tokens, signed long int *intvalue, double *floatvalue, int integer ) {
+int idParser::EvaluateTokens( idToken *tokenList, signed long int *intvalue, double *floatvalue, int integer ) {
 	operator_t *o, *firstoperator, *lastoperator;
 	value_t *v, *firstvalue, *lastvalue, *v1, *v2;
 	idToken *t;
@@ -1412,7 +1412,7 @@ int idParser::EvaluateTokens( idToken *tokens, signed long int *intvalue, double
 	firstvalue = lastvalue = NULL;
 	if (intvalue) *intvalue = 0;
 	if (floatvalue) *floatvalue = 0;
-	for ( t = tokens; t; t = t->next ) {
+	for ( t = tokenList; t; t = t->next ) {
 		switch( t->type ) {
 			case TT_NAME:
 			{
@@ -2008,9 +2008,9 @@ idParser::Directive_elif
 */
 int idParser::Directive_elif() {
 	signed long int value;
-	int type, skip;
+	int type, skipFlag;
 
-	idParser::PopIndent( &type, &skip );
+	idParser::PopIndent( &type, &skipFlag );
 	if (!type || type == INDENT_ELSE) {
 		idParser::Error( "misplaced #elif" );
 		return false;
@@ -2018,8 +2018,8 @@ int idParser::Directive_elif() {
 	if ( !idParser::Evaluate( &value, NULL, true ) ) {
 		return false;
 	}
-	skip = (value == 0);
-	idParser::PushIndent( INDENT_ELIF, skip );
+	skipFlag = (value == 0);
+	idParser::PushIndent( INDENT_ELIF, skipFlag );
 	return true;
 }
 
@@ -2030,13 +2030,13 @@ idParser::Directive_if
 */
 int idParser::Directive_if() {
 	signed long int value;
-	int skip;
+	int skipFlag;
 
 	if ( !idParser::Evaluate( &value, NULL, true ) ) {
 		return false;
 	}
-	skip = (value == 0);
-	idParser::PushIndent( INDENT_IF, skip );
+	skipFlag = (value == 0);
+	idParser::PushIndent( INDENT_IF, skipFlag );
 	return true;
 }
 
@@ -3011,12 +3011,12 @@ void idParser::SetPunctuations( const punctuation_t *p ) {
 idParser::SetFlags
 ================
 */
-void idParser::SetFlags( int flags ) {
+void idParser::SetFlags( int parserFlags ) {
 	idLexer *s;
 
-	idParser::flags = flags;
+	idParser::parserFlags = parserFlags;
 	for ( s = idParser::scriptstack; s; s = s->next ) {
-		s->SetFlags( flags );
+		s->SetFlags( parserFlags );
 	}
 }
 
@@ -3034,14 +3034,14 @@ int idParser::GetFlags() const {
 idParser::LoadFile
 ================
 */
-int idParser::LoadFile( const char *filename, bool OSPath ) {
+int idParser::LoadFile( const char *sourceFilename, bool osPathArg ) {
 	idLexer *script;
 
 	if ( idParser::loaded ) {
 		idLib::common->FatalError("idParser::loadFile: another source already loaded");
 		return false;
 	}
-	script = new (TAG_IDLIB_PARSER) idLexer( filename, 0, OSPath );
+	script = new (TAG_IDLIB_PARSER) idLexer( sourceFilename, 0, osPathArg );
 	if ( !script->IsLoaded() ) {
 		delete script;
 		return false;
@@ -3049,8 +3049,8 @@ int idParser::LoadFile( const char *filename, bool OSPath ) {
 	script->SetFlags( idParser::flags );
 	script->SetPunctuations( idParser::punctuations );
 	script->next = NULL;
-	idParser::OSPath = OSPath;
-	idParser::filename = filename;
+	idParser::osPathArg = osPathArg;
+	idParser::sourceFilename = sourceFilename;
 	idParser::scriptstack = script;
 	idParser::tokens = NULL;
 	idParser::indentstack = NULL;
