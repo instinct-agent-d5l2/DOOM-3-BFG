@@ -942,8 +942,8 @@ void idAFEntity_Base::DropAFs( idEntity *ent, const char *type, idList<idEntity 
 idAFEntity_Base::Event_SetConstraintPosition
 ================
 */
-void idAFEntity_Base::Event_SetConstraintPosition( const char *name, const idVec3 &pos ) {
-	af.SetConstraintPosition( name, pos );
+void idAFEntity_Base::Event_SetConstraintPosition( const char *bodyNameArg, const idVec3 &pos ) {
+	af.SetConstraintPosition( bodyNameArg, pos );
 }
 
 /*
@@ -1853,7 +1853,7 @@ idAFEntity_VehicleSimple::Think
 */
 void idAFEntity_VehicleSimple::Think() {
 	int i;
-	float force = 0.0f, velocity = 0.0f, steerAngle = 0.0f;
+	float force = 0.0f, velocity = 0.0f, steeringAngleArg = 0.0f;
 	idVec3 origin;
 	idMat3 axis;
 	idRotation wheelRotation, steerRotation;
@@ -1867,7 +1867,7 @@ void idAFEntity_VehicleSimple::Think() {
 				velocity = -velocity;
 			}
 			force = idMath::Fabs( player->usercmd.forwardmove * g_vehicleForce.GetFloat() ) * (1.0f / 128.0f);
-			steerAngle = GetSteerAngle();
+			steeringAngleArg = GetSteerAngle();
 		}
 
 		// update the wheel motor force and steering
@@ -1883,13 +1883,13 @@ void idAFEntity_VehicleSimple::Think() {
 			suspension[i]->SetMotorForce( force );
 
 			// update the wheel steering
-			suspension[i]->SetSteerAngle( steerAngle );
+			suspension[i]->SetSteerAngle( steeringAngleArg );
 		}
 
 		// adjust wheel velocity for better steering because there are no differentials between the wheels
-		if ( steerAngle < 0.0f ) {
+		if ( steeringAngleArg < 0.0f ) {
 			suspension[0]->SetMotorVelocity( velocity * 0.5f );
-		} else if ( steerAngle > 0.0f ) {
+		} else if ( steeringAngleArg > 0.0f ) {
 			suspension[1]->SetMotorVelocity( velocity * 0.5f );
 		}
 
@@ -1919,7 +1919,7 @@ void idAFEntity_VehicleSimple::Think() {
 
 			if ( i < 2 ) {
 				// rotate the wheel for steering
-				steerRotation.SetAngle( steerAngle );
+				steerRotation.SetAngle( steeringAngleArg );
 				steerRotation.SetVec( 0, 0, 1 );
 				// set wheel rotation
 				animator.SetJointAxis( wheelJoints[i], JOINTMOD_WORLD, wheelRotation.ToMat3() * steerRotation.ToMat3() );
@@ -2051,7 +2051,7 @@ idAFEntity_VehicleFourWheels::Think
 */
 void idAFEntity_VehicleFourWheels::Think() {
 	int i;
-	float force = 0.0f, velocity = 0.0f, steerAngle = 0.0f;
+	float force = 0.0f, velocity = 0.0f, steeringAngleArg = 0.0f;
 	idVec3 origin;
 	idMat3 axis;
 	idRotation rotation;
@@ -2065,7 +2065,7 @@ void idAFEntity_VehicleFourWheels::Think() {
 				velocity = -velocity;
 			}
 			force = idMath::Fabs( player->usercmd.forwardmove * g_vehicleForce.GetFloat() ) * (1.0f / 128.0f);
-			steerAngle = GetSteerAngle();
+			steeringAngleArg = GetSteerAngle();
 		}
 
 		// update the wheel motor force
@@ -2075,16 +2075,16 @@ void idAFEntity_VehicleFourWheels::Think() {
 		}
 
 		// adjust wheel velocity for better steering because there are no differentials between the wheels
-		if ( steerAngle < 0.0f ) {
+		if ( steeringAngleArg < 0.0f ) {
 			wheels[2]->SetContactMotorVelocity( velocity * 0.5f );
 		}
-		else if ( steerAngle > 0.0f ) {
+		else if ( steeringAngleArg > 0.0f ) {
 			wheels[3]->SetContactMotorVelocity( velocity * 0.5f );
 		}
 
 		// update the wheel steering
-		steering[0]->SetSteerAngle( steerAngle );
-		steering[1]->SetSteerAngle( steerAngle );
+		steering[0]->SetSteerAngle( steeringAngleArg );
+		steering[1]->SetSteerAngle( steeringAngleArg );
 		for ( i = 0; i < 2; i++ ) {
 			steering[i]->SetSteerSpeed( 3.0f );
 		}
@@ -2092,7 +2092,7 @@ void idAFEntity_VehicleFourWheels::Think() {
 		// update the steering wheel
 		animator.GetJointTransform( steeringWheelJoint, gameLocal.time, origin, axis );
 		rotation.SetVec( axis[2] );
-		rotation.SetAngle( -steerAngle );
+		rotation.SetAngle( -steeringAngleArg );
 		animator.SetJointAxis( steeringWheelJoint, JOINTMOD_WORLD, rotation.ToMat3() );
 
 		// run the physics
