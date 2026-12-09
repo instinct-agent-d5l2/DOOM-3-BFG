@@ -251,7 +251,7 @@ bool idAASFindAttackPosition::TestArea( const idAAS *aas, int areaNum ) {
 	idMat3	axis;
 	idVec3	areaCenter;
 	int		numPVSAreas;
-	int		PVSAreas[ idEntity::MAX_PVS_AREAS ];
+	int		pvsAreaList[ idEntity::MAX_PVS_AREAS ];
 
 	areaCenter = aas->AreaCenter( areaNum );
 	areaCenter[ 2 ] += 1.0f;
@@ -261,8 +261,8 @@ bool idAASFindAttackPosition::TestArea( const idAAS *aas, int areaNum ) {
 		return false;
 	}
 
-	numPVSAreas = gameLocal.pvs.GetPVSAreas( idBounds( areaCenter ).Expand( 16.0f ), PVSAreas, idEntity::MAX_PVS_AREAS );
-	if ( !gameLocal.pvs.InCurrentPVS( targetPVS, PVSAreas, numPVSAreas ) ) {
+	numPVSAreas = gameLocal.pvs.GetPVSAreas( idBounds( areaCenter ).Expand( 16.0f ), pvsAreaList, idEntity::MAX_PVS_AREAS );
+	if ( !gameLocal.pvs.InCurrentPVS( targetPVS, pvsAreaList, numPVSAreas ) ) {
 		return false;
 	}
 
