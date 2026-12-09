@@ -413,15 +413,15 @@ void idMenuScreen_Shell_Save::DeleteGame( int index ) {
 	};
 
 	bool hasAutosave = false;
-	const saveGameDetailsList_t & saveInfo = session->GetSaveGameManager().GetEnumeratedSavegames();
-	for ( int i = 0; i < saveInfo.Num(); ++i ) {
-		if ( saveInfo[i].slotName.Icmp( "autosave" ) == 0 ) {
+	const saveGameDetailsList_t & enumeratedSavegames = session->GetSaveGameManager().GetEnumeratedSavegames();
+	for ( int i = 0; i < enumeratedSavegames.Num(); ++i ) {
+		if ( enumeratedSavegames[i].slotName.Icmp( "autosave" ) == 0 ) {
 			hasAutosave = true;
 			break;
 		}
 	}
 
-	if ( ( saveInfo.Num() < MAX_SAVEGAMES - 1 ) || ( ( saveInfo.Num() == MAX_SAVEGAMES - 1 ) && hasAutosave ) )  {
+	if ( ( enumeratedSavegames.Num() < MAX_SAVEGAMES - 1 ) || ( ( enumeratedSavegames.Num() == MAX_SAVEGAMES - 1 ) && hasAutosave ) )  {
 		index--;	// Subtract 1 from the index for 'New Game'
 	}
 
