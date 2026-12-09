@@ -1451,7 +1451,7 @@ int idClip::Contacts( contactInfo_t *contacts, const int maxContacts, const idVe
 
 	if ( !passEntity || passEntity->entityNumber != ENTITYNUM_WORLD ) {
 		// test world
-		idClip::contactCount++;
+		idClip::numContacts++;
 		contactCount = collisionModelManager->Contacts( contacts, maxContacts, start, dir, depth, trm, trmAxis, contentMask, 0, vec3_origin, mat3_default );
 	} else {
 		contactCount = 0;
@@ -1487,7 +1487,7 @@ int idClip::Contacts( contactInfo_t *contacts, const int maxContacts, const idVe
 			continue;
 		}
 
-		idClip::contactCount++;
+		idClip::numContacts++;
 		n = collisionModelManager->Contacts( contacts + contactCount, maxContacts - contactCount,
 								start, dir, depth, trm, trmAxis, contentMask,
 									touch->Handle(), touch->origin, touch->axis );
