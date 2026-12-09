@@ -4110,8 +4110,8 @@ bool idPlayer::GiveInventoryItem( idDict * item, unsigned int giveFlags ) {
 		//Reset the powercell count
 		int powerCellCount = 0;
 		for ( int j = 0; j < inventory.items.Num(); j++ ) {
-			idDict *item = inventory.items[ j ];
-			if(item->GetInt("inv_powercell")) {
+			idDict *newItem = inventory.items[ j ];
+			if(newItem->GetInt("inv_powercell")) {
 				powerCellCount++;
 			}
 		}
@@ -4126,10 +4126,10 @@ bool idPlayer::GiveInventoryItem( idDict * item, unsigned int giveFlags ) {
 idPlayer::GiveInventoryItem
 ==============
 */
-bool idPlayer::GiveInventoryItem( const char *name ) {
+bool idPlayer::GiveInventoryItem( const char *newName ) {
 	idDict args;
 
-	args.Set( "classname", name );
+	args.Set( "classname", newName );
 	args.Set( "owner", this->name.c_str() );
 	gameLocal.SpawnEntityDef( args);
 	return true;
@@ -4310,11 +4310,11 @@ void idPlayer::GivePDA( const idDeclPDA * pda, const char * securityItem ) {
 idPlayer::FindInventoryItem
 ===============
 */
-idDict *idPlayer::FindInventoryItem( const char *name ) {
+idDict *idPlayer::FindInventoryItem( const char *newName ) {
 	for ( int i = 0; i < inventory.items.Num(); i++ ) {
 		const char *iname = inventory.items[i]->GetString( "inv_name" );
 		if ( iname != NULL && *iname != NULL ) {
-			if ( idStr::Icmp( name, iname ) == 0 ) {
+			if ( idStr::Icmp( newName, iname ) == 0 ) {
 				return inventory.items[i];
 			}
 		}
@@ -4348,12 +4348,12 @@ int idPlayer::GetNumInventoryItems() {
 idPlayer::RemoveInventoryItem
 ===============
 */
-void idPlayer::RemoveInventoryItem( const char *name ) {
+void idPlayer::RemoveInventoryItem( const char *newName ) {
 	//Hack for localization
-	if(!idStr::Icmp(name, "Pwr Cell")) {
-		name = idLocalization::GetString( "#str_00101056" );
+	if(!idStr::Icmp(newName, "Pwr Cell")) {
+		newName = idLocalization::GetString( "#str_00101056" );
 	}
-	idDict *item = FindInventoryItem(name);
+	idDict *item = FindInventoryItem(newName);
 	if ( item ) {
 		RemoveInventoryItem( item );
 	}
@@ -4371,8 +4371,8 @@ void idPlayer::RemoveInventoryItem( idDict *item ) {
 		//Reset the powercell count
 		int powerCellCount = 0;
 		for ( int j = 0; j < inventory.items.Num(); j++ ) {
-			idDict *item = inventory.items[ j ];
-			if(item->GetInt("inv_powercell")) {
+			idDict *newItem = inventory.items[ j ];
+			if(newItem->GetInt("inv_powercell")) {
 				powerCellCount++;
 			}
 		}
@@ -5557,8 +5557,8 @@ void idPlayer::UpdateFocus() {
 
 	// player identification -> names to the hud
 	if ( common->IsMultiplayer() && IsLocallyControlled() ) {
-		idVec3 end = start + viewAngles.ToForward() * 768.0f;
-		gameLocal.clip.TracePoint( trace, start, end, MASK_SHOT_BOUNDINGBOX, this );
+		idVec3 newEnd = start + viewAngles.ToForward() * 768.0f;
+		gameLocal.clip.TracePoint( trace, start, newEnd, MASK_SHOT_BOUNDINGBOX, this );
 		int iclient = -1;
 		if ( ( trace.fraction < 1.0f ) && ( trace.c.entityNum < MAX_CLIENTS ) ) {
 			iclient = trace.c.entityNum;
@@ -7824,11 +7824,11 @@ idPlayer::GetCurrentWeapon
 =================
 */
 idStr idPlayer::GetCurrentWeapon() {
-	const char *weapon;
+	const char *newWeapon;
 
 	if ( currentWeapon >= 0 ) {
-		weapon = spawnArgs.GetString( va( "def_weapon%d", currentWeapon ) );
-		return weapon;
+		newWeapon = spawnArgs.GetString( va( "def_weapon%d", currentWeapon ) );
+		return newWeapon;
 	} else {
 		return "";
 	}
@@ -8163,7 +8163,7 @@ would have killed the player, possibly allowing a "saving throw"
 =================
 */
 void idPlayer::CalcDamagePoints( idEntity *inflictor, idEntity *attacker, const idDict *damageDef,
-							   const float damageScale, const int location, int *health, int *armor ) {
+							   const float newDamageScale, const int location, int *newHealth, int *armor ) {
 	int		damage;
 	int		armorSave;
 
@@ -8192,7 +8192,7 @@ void idPlayer::CalcDamagePoints( idEntity *inflictor, idEntity *attacker, const 
 		}
 	}
 
-	damage *= damageScale;
+	damage *= newDamageScale;
 
 	// always give half damage if hurting self
 	if ( attacker == this ) {
@@ -8252,7 +8252,7 @@ void idPlayer::CalcDamagePoints( idEntity *inflictor, idEntity *attacker, const 
 			damage = 0;
 	}
 
-	*health = damage;
+	*newHealth = damage;
 	*armor = armorSave;
 }
 
@@ -8415,7 +8415,7 @@ inflictor, attacker, dir, and point can be NULL for environmental effects
 ============
 */
 void idPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &dir,
-					   const char *damageDefName, const float damageScale, const int location ) {
+					   const char *damageDefName, const float newDamageScale, const int location ) {
 	idVec3		kick;
 	int			damage;
 	int			armorSave;
@@ -8495,7 +8495,7 @@ void idPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &di
 		return;
 	}
 	
-	CalcDamagePoints( inflictor, attacker, &damageDef->dict, damageScale, location, &damage, &armorSave );
+	CalcDamagePoints( inflictor, attacker, &damageDef->dict, newDamageScale, location, &damage, &armorSave );
 
 	// give feedback on the player view and audibly when armor is helping
 	if ( armorSave ) {
@@ -8553,7 +8553,7 @@ void idPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &di
 		msg.WriteShort( GetEntityNumber() );		// victim
 		msg.WriteVectorFloat( dir );
 		msg.WriteLong( damageDef->Index() );
-		msg.WriteFloat( damageScale );
+		msg.WriteFloat( newDamageScale );
 		msg.WriteLong( location );
 
 		idLobbyBase & lobby = session->GetActingGameStateLobbyBase();
