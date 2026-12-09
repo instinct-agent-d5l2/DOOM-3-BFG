@@ -144,7 +144,7 @@ idChain::BuildChain
   this allows an object to be attached to multiple chains while keeping a single tree structure
 ================
 */
-void idChain::BuildChain( const idStr &name, const idVec3 &origin, float linkLength, float linkWidth, float density, int numLinks, bool bindToWorld ) {
+void idChain::BuildChain( const idStr &chainName, const idVec3 &origin, float linkLength, float linkWidth, float density, int numLinks, bool bindToWorld ) {
 	int i;
 	float halfLinkLength = linkLength * 0.5f;
 	idTraceModel trm;
@@ -167,7 +167,7 @@ void idChain::BuildChain( const idStr &name, const idVec3 &origin, float linkLen
 		clip = new (TAG_PHYSICS_CLIP_AF) idClipModel( trm );
 		clip->SetContents( CONTENTS_SOLID );
 		clip->Link( gameLocal.clip, this, 0, org, mat3_identity );
-		body = new (TAG_PHYSICS_AF) idAFBody( name + idStr(i), clip, density );
+		body = new (TAG_PHYSICS_AF) idAFBody( chainName + idStr(i), clip, density );
 		physicsObj.AddBody( body );
 
 		// visual model for body
@@ -176,13 +176,13 @@ void idChain::BuildChain( const idStr &name, const idVec3 &origin, float linkLen
 		// add constraint
 		if ( bindToWorld ) {
 			if ( !lastBody ) {
-				uj = new (TAG_PHYSICS_AF) idAFConstraint_UniversalJoint( name + idStr(i), body, lastBody );
+				uj = new (TAG_PHYSICS_AF) idAFConstraint_UniversalJoint( chainName + idStr(i), body, lastBody );
 				uj->SetShafts( idVec3( 0, 0, -1 ), idVec3( 0, 0, 1 ) );
 				//uj->SetConeLimit( idVec3( 0, 0, -1 ), 30.0f );
 				//uj->SetPyramidLimit( idVec3( 0, 0, -1 ), idVec3( 1, 0, 0 ), 90.0f, 30.0f );
 			}
 			else {
-				uj = new (TAG_PHYSICS_AF) idAFConstraint_UniversalJoint( name + idStr(i), lastBody, body );
+				uj = new (TAG_PHYSICS_AF) idAFConstraint_UniversalJoint( chainName + idStr(i), lastBody, body );
 				uj->SetShafts( idVec3( 0, 0, 1 ), idVec3( 0, 0, -1 ) );
 				//uj->SetConeLimit( idVec3( 0, 0, 1 ), 30.0f );
 			}
