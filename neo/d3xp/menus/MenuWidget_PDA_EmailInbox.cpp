@@ -38,9 +38,9 @@ idMenuWidget_PDA_EmailInbox::Initialize
 */
 void idMenuWidget_PDA_EmailInbox::Initialize( idMenuHandler * data ) {
 
-	idMenuWidget_ScrollBar * scrollbar = new (TAG_SWF) idMenuWidget_ScrollBar();
-	scrollbar->SetSpritePath( GetSpritePath(), "info", "scrollbar" );
-	scrollbar->Initialize( data );
+	idMenuWidget_ScrollBar * emailScrollbar = new (TAG_SWF) idMenuWidget_ScrollBar();
+	emailScrollbar->SetSpritePath( GetSpritePath(), "info", "scrollbar" );
+	emailScrollbar->Initialize( data );
 
 	emailList = new (TAG_SWF) idMenuWidget_DynamicList();
 	emailList->SetSpritePath( GetSpritePath(), "info", "options" );
@@ -51,11 +51,11 @@ void idMenuWidget_PDA_EmailInbox::Initialize( idMenuHandler * data ) {
 		buttonWidget->AddEventAction( WIDGET_EVENT_PRESS ).Set( WIDGET_ACTION_PDA_SELECT_EMAIL, emailList->GetChildren().Num() );
 		buttonWidget->AddEventAction( WIDGET_EVENT_FOCUS_ON ).Set( WIDGET_ACTION_REFRESH );
 		buttonWidget->Initialize( data );
-		buttonWidget->RegisterEventObserver( scrollbar );
+		buttonWidget->RegisterEventObserver( emailScrollbar );
 		emailList->AddChild( buttonWidget );
 	}
 	emailList->Initialize( data );
-	emailList->AddChild( scrollbar );
+	emailList->AddChild( emailScrollbar );
 
 	AddChild( emailList );
 }
