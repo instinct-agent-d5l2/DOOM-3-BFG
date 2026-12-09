@@ -3906,9 +3906,9 @@ void idWeapon::Event_StopWeaponSmoke() {
 	weaponSmokeStartTime = 0;
 }
 
-void idWeapon::Event_StartWeaponParticle( const char* name) {
+void idWeapon::Event_StartWeaponParticle( const char* newName) {
 	WeaponParticle_t* part;
-	weaponParticles.Get(name, &part);
+	weaponParticles.Get(newName, &part);
 	if(part) {
 		part->active = true;
 		part->startTime = gameLocal.time;
@@ -3921,9 +3921,9 @@ void idWeapon::Event_StartWeaponParticle( const char* name) {
 	}
 }
 
-void idWeapon::Event_StopWeaponParticle( const char* name) {
+void idWeapon::Event_StopWeaponParticle( const char* newName) {
 	WeaponParticle_t* part;
-	weaponParticles.Get(name, &part);
+	weaponParticles.Get(newName, &part);
 	if(part) {
 		part->active = false;
 		part->startTime = 0;
@@ -3938,18 +3938,18 @@ void idWeapon::Event_StopWeaponParticle( const char* name) {
 	}
 }
 
-void idWeapon::Event_StartWeaponLight( const char* name) {
+void idWeapon::Event_StartWeaponLight( const char* newName) {
 	WeaponLight_t* light;
-	weaponLights.Get(name, &light);
+	weaponLights.Get(newName, &light);
 	if(light) {
 		light->active = true;
 		light->startTime = gameLocal.time;
 	}
 }
 
-void idWeapon::Event_StopWeaponLight( const char* name) {
+void idWeapon::Event_StopWeaponLight( const char* newName) {
 	WeaponLight_t* light;
-	weaponLights.Get(name, &light);
+	weaponLights.Get(newName, &light);
 	if(light) {
 		light->active = false;
 		light->startTime = 0;
