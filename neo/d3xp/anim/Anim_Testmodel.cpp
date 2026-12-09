@@ -524,7 +524,7 @@ idTestModel::TestAnim
 ================
 */
 void idTestModel::TestAnim( const idCmdArgs &args ) {
-	idStr			name;
+	idStr			testAnimationName;
 	int				animNum;
 	const idAnim	*newanim;
 
@@ -535,11 +535,11 @@ void idTestModel::TestAnim( const idCmdArgs &args ) {
 
 	newanim = NULL;
 
-	name = args.Argv( 1 );
-	animNum = animator.GetAnim( name );
+	testAnimationName = args.Argv( 1 );
+	animNum = animator.GetAnim( testAnimationName );
 
 	if ( !animNum ) {
-		gameLocal.Printf( "Animation '%s' not found.\n", name.c_str() );
+		gameLocal.Printf( "Animation '%s' not found.\n", testAnimationName.c_str() );
 		return;
 	}
 
@@ -562,7 +562,7 @@ void idTestModel::TestAnim( const idCmdArgs &args ) {
 		}
 	}
 
-	animname = name;
+	animname = testAnimationName;
 	gameLocal.Printf( "anim '%s', %d.%03d seconds, %d frames\n", animname.c_str(), animator.AnimLength( anim ) / 1000, animator.AnimLength( anim ) % 1000, animator.NumFrames( anim ) );
 
 	// reset the anim
