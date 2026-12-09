@@ -685,7 +685,7 @@ void idAI::Event_LaunchProjectile( const char *entityDefName ) {
 	idMat3				axis;
 	const idClipModel	*projClip;
 	idBounds			projBounds;
-	trace_t				tr;
+	trace_t				launchTrace;
 	idEntity			*ent;
 	const char			*clsname;
 	float				distance;
@@ -718,8 +718,8 @@ void idAI::Event_LaunchProjectile( const char *entityDefName ) {
 	} else {
 		start = ownerBounds.GetCenter();
 	}
-	gameLocal.clip.Translation( tr, start, muzzle, projClip, projClip->GetAxis(), MASK_SHOT_RENDERMODEL, this );
-	muzzle = tr.endpos;
+	gameLocal.clip.Translation( launchTrace, start, muzzle, projClip, projClip->GetAxis(), MASK_SHOT_RENDERMODEL, this );
+	muzzle = launchTrace.endpos;
 
 	GetAimDir( muzzle, enemy.GetEntity(), this, dir );
 
