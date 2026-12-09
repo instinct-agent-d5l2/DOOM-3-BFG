@@ -8466,10 +8466,10 @@ void idPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &di
 			attackerPushScale = 1.0f;
 		}
 
-		idVec3 kick = dir;
-		kick.Normalize();
-		kick *= g_knockback.GetFloat() * knockback * attackerPushScale / 200.0f;
-		physicsObj.SetLinearVelocity( physicsObj.GetLinearVelocity() + kick );
+		idVec3 newKick = dir;
+		newKick.Normalize();
+		newKick *= g_knockback.GetFloat() * knockback * attackerPushScale / 200.0f;
+		physicsObj.SetLinearVelocity( physicsObj.GetLinearVelocity() + newKick );
 
 		// set the timer so that the player can't cancel out the movement immediately
 		physicsObj.SetKnockBack( idMath::ClampInt( 50, 200, knockback * 2 ) );	
@@ -8798,14 +8798,14 @@ void idPlayer::CalculateViewWeaponPos( idVec3 &origin, idMat3 &axis ) {
 
 	// CalculateRenderView must have been called first
 	const idVec3 &viewOrigin = firstPersonViewOrigin;
-	const idMat3 &viewAxis = firstPersonViewAxis;
+	const idMat3 &newViewAxis = firstPersonViewAxis;
 
 	// these cvars are just for hand tweaking before moving a value to the weapon def
 	idVec3	gunpos( g_gun_x.GetFloat(), g_gun_y.GetFloat(), g_gun_z.GetFloat() );
 
 	// as the player changes direction, the gun will take a small lag
 	idVec3	gunOfs = GunAcceleratingOffset();
-	origin = viewOrigin + ( gunpos + gunOfs ) * viewAxis;
+	origin = viewOrigin + ( gunpos + gunOfs ) * newViewAxis;
 
 	// on odd legs, invert some angles
 	if ( bobCycle & 128 ) {
@@ -8851,7 +8851,7 @@ void idPlayer::CalculateViewWeaponPos( idVec3 &origin, idMat3 &axis ) {
 	const idMat3	anglesMat = angles.ToMat3();
 	const idMat3	scaledMat = anglesMat * g_gunScale.GetFloat();
 
-	axis = scaledMat * viewAxis;
+	axis = scaledMat * newViewAxis;
 }
 
 /*
@@ -9348,8 +9348,8 @@ void idPlayer::Event_DisableWeapon() {
 idPlayer::Event_GiveInventoryItem 
 ==================
 */
-void idPlayer::Event_GiveInventoryItem( const char* name ) {
-	GiveInventoryItem(name);
+void idPlayer::Event_GiveInventoryItem( const char* newName ) {
+	GiveInventoryItem(newName);
 }
 
 /*
@@ -9357,8 +9357,8 @@ void idPlayer::Event_GiveInventoryItem( const char* name ) {
 idPlayer::Event_RemoveInventoryItem 
 ==================
 */
-void idPlayer::Event_RemoveInventoryItem( const char* name ) {
-	RemoveInventoryItem(name);
+void idPlayer::Event_RemoveInventoryItem( const char* newName ) {
+	RemoveInventoryItem(newName);
 }
 
 /*
@@ -9367,11 +9367,11 @@ idPlayer::Event_GetIdealWeapon
 ==================
 */
 void idPlayer::Event_GetIdealWeapon() {
-	const char *weapon;
+	const char *newWeapon;
 
 	if ( idealWeapon.Get() >= 0 ) {
-		weapon = spawnArgs.GetString( va( "def_weapon%d", idealWeapon.Get() ) );
-		idThread::ReturnString( weapon );
+		newWeapon = spawnArgs.GetString( va( "def_weapon%d", idealWeapon.Get() ) );
+		idThread::ReturnString( newWeapon );
 	} else {
 		idThread::ReturnString( "" );
 	}
@@ -9427,16 +9427,16 @@ void idPlayer::Event_StopHelltime( int mode ) {
 idPlayer::Event_WeaponAvailable
 ==================
 */
-void idPlayer::Event_WeaponAvailable( const char* name ) {
+void idPlayer::Event_WeaponAvailable( const char* newName ) {
 
-	idThread::ReturnInt( WeaponAvailable(name) ? 1 : 0 );
+	idThread::ReturnInt( WeaponAvailable(newName) ? 1 : 0 );
 }
 
-bool idPlayer::WeaponAvailable( const char* name ) {
+bool idPlayer::WeaponAvailable( const char* newName ) {
 	for( int i = 0; i < MAX_WEAPONS; i++ ) {
 		if ( inventory.weapons & ( 1 << i ) ) {
 			const char *weap = spawnArgs.GetString( va( "def_weapon%d", i ) );
-			if ( !idStr::Cmp( weap, name ) ) {
+			if ( !idStr::Cmp( weap, newName ) ) {
 				return true;
 			}
 		}
@@ -9451,11 +9451,11 @@ idPlayer::Event_GetCurrentWeapon
 ==================
 */
 void idPlayer::Event_GetCurrentWeapon() {
-	const char *weapon;
+	const char *newWeapon;
 
 	if ( currentWeapon >= 0 ) {
-		weapon = spawnArgs.GetString( va( "def_weapon%d", currentWeapon ) );
-		idThread::ReturnString( weapon );
+		newWeapon = spawnArgs.GetString( va( "def_weapon%d", currentWeapon ) );
+		idThread::ReturnString( newWeapon );
 	} else {
 		idThread::ReturnString( "" );
 	}
@@ -9467,12 +9467,12 @@ idPlayer::Event_GetPreviousWeapon
 ==================
 */
 void idPlayer::Event_GetPreviousWeapon() {
-	const char *weapon;
+	const char *newWeapon;
 
 	if ( previousWeapon >= 0 ) {
 		int pw = ( gameLocal.world->spawnArgs.GetBool( "no_Weapons" ) ) ? 0 : previousWeapon;
-		weapon = spawnArgs.GetString( va( "def_weapon%d", pw) );
-		idThread::ReturnString( weapon );
+		newWeapon = spawnArgs.GetString( va( "def_weapon%d", pw) );
+		idThread::ReturnString( newWeapon );
 	} else {
 		idThread::ReturnString( spawnArgs.GetString( "def_weapon0" ) );
 	}
