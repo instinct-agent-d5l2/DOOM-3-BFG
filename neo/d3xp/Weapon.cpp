@@ -3966,7 +3966,7 @@ idWeapon::Event_Melee
 */
 void idWeapon::Event_Melee() {
 	idEntity	*ent;
-	trace_t		tr;
+	trace_t		newTrace;
 
 	if ( weaponDef == NULL ) {
 		gameLocal.Error( "No weaponDef on '%s'", this->GetName() );
@@ -3981,9 +3981,9 @@ void idWeapon::Event_Melee() {
 	if ( !common->IsClient() ) {
 		idVec3 start = playerViewOrigin;
 		idVec3 end = start + playerViewAxis[0] * ( meleeDistance * owner->PowerUpModifier( MELEE_DISTANCE ) );
-		gameLocal.clip.TracePoint( tr, start, end, MASK_SHOT_RENDERMODEL, owner );
-		if ( tr.fraction < 1.0f ) {
-			ent = gameLocal.GetTraceEntity( tr );
+		gameLocal.clip.TracePoint( newTrace, start, end, MASK_SHOT_RENDERMODEL, owner );
+		if ( newTrace.fraction < 1.0f ) {
+			ent = gameLocal.GetTraceEntity( newTrace );
 		} else {
 			ent = NULL;
 		}
@@ -4001,14 +4001,14 @@ void idWeapon::Event_Melee() {
 		if ( ent != NULL ) {
 
 			float push = meleeDef->dict.GetFloat( "push" );
-			idVec3 impulse = -push * owner->PowerUpModifier( SPEED ) * tr.c.normal;
+			idVec3 impulse = -push * owner->PowerUpModifier( SPEED ) * newTrace.c.normal;
 
 			if ( gameLocal.world->spawnArgs.GetBool( "no_Weapons" ) && ( ent->IsType( idActor::Type ) || ent->IsType( idAFAttachment::Type) ) ) {
 				idThread::ReturnInt( 0 );
 				return;
 			}
 
-			ent->ApplyImpulse( this, tr.c.id, tr.c.point, impulse );
+			ent->ApplyImpulse( this, newTrace.c.id, newTrace.c.point, impulse );
 
 			// weapon stealing - do this before damaging so weapons are not dropped twice
 			if ( common->IsMultiplayer()
@@ -4033,7 +4033,7 @@ void idWeapon::Event_Melee() {
 					//Only do a quater of the damage mod
 					mod *= 0.25f;
 				}
-				ent->Damage( owner, owner, globalKickDir, meleeDefName, mod, tr.c.id );
+				ent->Damage( owner, owner, globalKickDir, meleeDefName, mod, newTrace.c.id );
 				hit = true;
 			}
 
@@ -4043,11 +4043,11 @@ void idWeapon::Event_Melee() {
 
 					hitSound = meleeDef->dict.GetString( owner->PowerUpActive( BERSERK ) ? "snd_hit_berserk" : "snd_hit" );
 
-					ent->AddDamageEffect( tr, impulse, meleeDef->dict.GetString( "classname" ) );
+					ent->AddDamageEffect( newTrace, impulse, meleeDef->dict.GetString( "classname" ) );
 
 				} else {
 
-					int type = tr.c.material->GetSurfaceType();
+					int type = newTrace.c.material->GetSurfaceType();
 					if ( type == SURFTYPE_NONE ) {
 						type = GetDefaultSurfaceType();
 					}
@@ -4065,7 +4065,7 @@ void idWeapon::Event_Melee() {
 						// project decal
 						decal = weaponDef->dict.GetString( "mtr_strike" );
 						if ( decal != NULL && *decal != NULL ) {
-							gameLocal.ProjectDecal( tr.c.point, -tr.c.normal, 8.0f, true, 6.0, decal );
+							gameLocal.ProjectDecal( newTrace.c.point, -newTrace.c.normal, 8.0f, true, 6.0, decal );
 						}
 						nextStrikeFx = gameLocal.time + 200;
 					} else {
@@ -4073,8 +4073,8 @@ void idWeapon::Event_Melee() {
 					}
 
 					strikeSmokeStartTime = gameLocal.time;
-					strikePos = tr.c.point;
-					strikeAxis = -tr.endAxis;
+					strikePos = newTrace.c.point;
+					strikeAxis = -newTrace.endAxis;
 				}
 			}
 		}
