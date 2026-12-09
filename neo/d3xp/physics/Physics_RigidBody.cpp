@@ -667,12 +667,12 @@ int idPhysics_RigidBody::GetNumClipModels() const {
 idPhysics_RigidBody::SetMass
 ================
 */
-void idPhysics_RigidBody::SetMass( float mass, int id ) {
-	assert( mass > 0.0f );
-	inertiaTensor *= mass / this->mass;
+void idPhysics_RigidBody::SetMass( float newMass, int id ) {
+	assert( newMass > 0.0f );
+	inertiaTensor *= newMass / this->mass;
 	inverseInertiaTensor = inertiaTensor.Inverse() * (1.0f / 6.0f);
-	this->mass = mass;
-	inverseMass = 1.0f / mass;
+	this->mass = newMass;
+	inverseMass = 1.0f / newMass;
 }
 
 /*
