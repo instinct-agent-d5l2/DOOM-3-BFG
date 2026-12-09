@@ -177,12 +177,12 @@ void idParser::AddDefineToHash( define_t *define, define_t **defineHashTable ) {
 FindHashedDefine
 ================
 */
-define_t *idParser::FindHashedDefine( define_t **definehash, const char *name ) {
+define_t *idParser::FindHashedDefine( define_t **defineHashTable, const char *name ) {
 	define_t *d;
 	int hash;
 
 	hash = PC_NameHash(name);
-	for ( d = definehash[hash]; d; d = d->hashnext ) {
+	for ( d = defineHashTable[hash]; d; d = d->hashnext ) {
 		if ( !strcmp(d->name, name) ) {
 			return d;
 		}
