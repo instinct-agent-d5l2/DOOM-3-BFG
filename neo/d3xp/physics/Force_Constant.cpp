@@ -82,8 +82,8 @@ void idForce_Constant::Restore( idRestoreGame *savefile ) {
 idForce_Constant::SetPosition
 ================
 */
-void idForce_Constant::SetPosition( idPhysics *physics, int id, const idVec3 &point ) {
-	this->physics = physics;
+void idForce_Constant::SetPosition( idPhysics *targetPhysics, int id, const idVec3 &point ) {
+	this->physics = targetPhysics;
 	this->id = id;
 	this->point = point;
 }
