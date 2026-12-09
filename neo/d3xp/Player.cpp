@@ -2077,8 +2077,8 @@ void idPlayer::Save( idSaveGame *savefile ) const {
 	inventory.Save( savefile );
 	weapon.Save( savefile );
 
-	for ( int i = 0; i < NUM_QUICK_SLOTS; ++i ) {
-		savefile->WriteInt( quickSlot[ i ] );
+	for ( int quickSlotIndex = 0; quickSlotIndex < NUM_QUICK_SLOTS; ++quickSlotIndex ) {
+		savefile->WriteInt( quickSlot[ quickSlotIndex ] );
 	}
 
 	savefile->WriteInt( weapon_soulcube );
@@ -2285,17 +2285,17 @@ void idPlayer::Save( idSaveGame *savefile ) const {
 	savefile->WriteInt( playedTimeSecs );
 	savefile->WriteInt( playedTimeResidual );
 
-	for ( int i=0; i<MAX_PLAYER_PDA; i++ ) {
-		savefile->WriteBool( pdaHasBeenRead[i] );
+	for ( int pdaIndex = 0; pdaIndex < MAX_PLAYER_PDA; pdaIndex++ ) {
+		savefile->WriteBool( pdaHasBeenRead[pdaIndex] );
 	}
 
-	for ( int i=0; i<MAX_PLAYER_VIDEO; i++ ) {
-		savefile->WriteBool( videoHasBeenViewed[i] );
+	for ( int videoIndex = 0; videoIndex < MAX_PLAYER_VIDEO; videoIndex++ ) {
+		savefile->WriteBool( videoHasBeenViewed[videoIndex] );
 	}
 
-	for ( int i=0; i<MAX_PLAYER_AUDIO; i++ ) {
-		for ( int j=0; j<MAX_PLAYER_AUDIO_ENTRIES; j++ ) {
-			savefile->WriteBool( audioHasBeenHeard[i][j] );
+	for ( int audioIndex = 0; audioIndex < MAX_PLAYER_AUDIO; audioIndex++ ) {
+		for ( int entryIndex = 0; entryIndex < MAX_PLAYER_AUDIO_ENTRIES; entryIndex++ ) {
+			savefile->WriteBool( audioHasBeenHeard[audioIndex][entryIndex] );
 		}
 	}
 }
@@ -2357,8 +2357,8 @@ void idPlayer::Restore( idRestoreGame *savefile ) {
 	}
 
 
-	for ( int i = 0; i < NUM_QUICK_SLOTS; ++i ) {
-		savefile->ReadInt( quickSlot[ i ] );
+	for ( int quickSlotIndex = 0; quickSlotIndex < NUM_QUICK_SLOTS; ++quickSlotIndex ) {
+		savefile->ReadInt( quickSlot[ quickSlotIndex ] );
 	}
 
 	savefile->ReadInt( weapon_soulcube );
@@ -2571,9 +2571,9 @@ void idPlayer::Restore( idRestoreGame *savefile ) {
 		WeaponToggle_t newToggle;
 		memset(&newToggle, 0, sizeof(newToggle));
 
-		idStr name;
-		savefile->ReadString(name);
-		strcpy(newToggle.name, name.c_str());
+		idStr weaponToggleName;
+		savefile->ReadString(weaponToggleName);
+		strcpy(newToggle.name, weaponToggleName.c_str());
 
 		int indexCount;
 		savefile->ReadInt(indexCount);
@@ -2617,17 +2617,17 @@ void idPlayer::Restore( idRestoreGame *savefile ) {
 	laserSightRenderEntity.hModel = renderModelManager->FindModel( "_BEAM" );
 	laserSightRenderEntity.customShader = declManager->FindMaterial( "stereoRenderLaserSight" );
 
-	for ( int i=0; i<MAX_PLAYER_PDA; i++ ) {
-		savefile->ReadBool( pdaHasBeenRead[i] );
+	for ( int pdaIndex = 0; pdaIndex < MAX_PLAYER_PDA; pdaIndex++ ) {
+		savefile->ReadBool( pdaHasBeenRead[pdaIndex] );
 	}
 
-	for ( int i=0; i<MAX_PLAYER_VIDEO; i++ ) {
-		savefile->ReadBool( videoHasBeenViewed[i] );
+	for ( int videoIndex = 0; videoIndex < MAX_PLAYER_VIDEO; videoIndex++ ) {
+		savefile->ReadBool( videoHasBeenViewed[videoIndex] );
 	}
 
-	for ( int i=0; i<MAX_PLAYER_AUDIO; i++ ) {
-		for ( int j=0; j<MAX_PLAYER_AUDIO_ENTRIES; j++ ) {
-			savefile->ReadBool( audioHasBeenHeard[i][j] );
+	for ( int audioIndex = 0; audioIndex < MAX_PLAYER_AUDIO; audioIndex++ ) {
+		for ( int entryIndex = 0; entryIndex < MAX_PLAYER_AUDIO_ENTRIES; entryIndex++ ) {
+			savefile->ReadBool( audioHasBeenHeard[audioIndex][entryIndex] );
 		}
 	}
 
