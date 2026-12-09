@@ -87,13 +87,13 @@ void idPhysics_Monster::CheckGround( monsterPState_t &state ) {
 idPhysics_Monster::SlideMove
 =====================
 */
-monsterMoveResult_t idPhysics_Monster::SlideMove( idVec3 &start, idVec3 &velocity, const idVec3 &delta ) {
+monsterMoveResult_t idPhysics_Monster::SlideMove( idVec3 &start, idVec3 &velocity, const idVec3 &moveDelta ) {
 	int i;
 	trace_t tr;
 	idVec3 move;
 
 	blockingEntity = NULL;
-	move = delta;
+	move = moveDelta;
 	for( i = 0; i < 3; i++ ) {
 		gameLocal.clip.Translation( tr, start, start + move, clipModel, clipModel->GetAxis(), clipMask, self );
 
