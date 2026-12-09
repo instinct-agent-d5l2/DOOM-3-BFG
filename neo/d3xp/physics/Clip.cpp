@@ -665,15 +665,15 @@ void idClipModel::Link( idClip &clp ) {
 idClipModel::Link
 ===============
 */
-void idClipModel::Link( idClip &clp, idEntity *ent, int newId, const idVec3 &newOrigin, const idMat3 &newAxis, int renderModelHandle ) {
+void idClipModel::Link( idClip &clp, idEntity *ent, int newId, const idVec3 &newOrigin, const idMat3 &newAxis, int linkedRenderModelHandle ) {
 
 	this->entity = ent;
 	this->id = newId;
 	this->origin = newOrigin;
 	this->axis = newAxis;
-	if ( renderModelHandle != -1 ) {
-		this->renderModelHandle = renderModelHandle;
-		const renderEntity_t *renderEntity = gameRenderWorld->GetRenderEntity( renderModelHandle );
+	if ( linkedRenderModelHandle != -1 ) {
+		this->renderModelHandle = linkedRenderModelHandle;
+		const renderEntity_t *renderEntity = gameRenderWorld->GetRenderEntity( linkedRenderModelHandle );
 		if ( renderEntity ) {
 			this->bounds = renderEntity->bounds;
 		}
