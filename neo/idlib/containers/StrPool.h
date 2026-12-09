@@ -62,7 +62,7 @@ class idStrPool {
 public:
 						idStrPool() { caseSensitive = true; }
 
-	void				SetCaseSensitive( bool caseSensitive );
+	void				SetCaseSensitive( bool newCaseSensitive );
 
 	int					Num() const { return pool.Num(); }
 	size_t				Allocated() const;
@@ -86,8 +86,8 @@ private:
 idStrPool::SetCaseSensitive
 ================
 */
-ID_INLINE void idStrPool::SetCaseSensitive( bool caseSensitive ) {
-	this->caseSensitive = caseSensitive;
+ID_INLINE void idStrPool::SetCaseSensitive( bool newCaseSensitive ) {
+	this->caseSensitive = newCaseSensitive;
 }
 
 /*
