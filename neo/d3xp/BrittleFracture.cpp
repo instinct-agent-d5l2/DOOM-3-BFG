@@ -324,7 +324,7 @@ void idBrittleFracture::RemoveShard( int index ) {
 idBrittleFracture::UpdateRenderEntity
 ================
 */
-bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *outRenderEntity, const renderView_t *renderView ) const {
+bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *outRenderEntity, const renderView_t *inputRenderView ) const {
 	int i, j, k, n, msec, numTris, numDecalTris;
 	float fade;
 	dword packedColor;
@@ -336,7 +336,7 @@ bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *outRenderEntity, con
 
 	// this may be triggered by a model trace or other non-view related source,
 	// to which we should look like an empty model
-	if ( !renderView ) {
+	if ( !inputRenderView ) {
 		return false;
 	}
 
