@@ -120,40 +120,40 @@ bool idIK::IsInitialized() const {
 idIK::Init
 ================
 */
-bool idIK::Init( idEntity *self, const char *anim, const idVec3 &modelOffset ) {
+bool idIK::Init( idEntity *ownerEntity, const char *anim, const idVec3 &ownerModelOffset ) {
 	idRenderModel *model;
 
-	if ( self == NULL ) {
+	if ( ownerEntity == NULL ) {
 		return false;
 	}
 
-	this->self = self;
+	this->self = ownerEntity;
 
-	animator = self->GetAnimator();
+	animator = ownerEntity->GetAnimator();
 	if ( animator == NULL || animator->ModelDef() == NULL ) {
 		gameLocal.Warning( "idIK::Init: IK for entity '%s' at (%s) has no model set.",
-							self->name.c_str(), self->GetPhysics()->GetOrigin().ToString(0) );
+							ownerEntity->name.c_str(), ownerEntity->GetPhysics()->GetOrigin().ToString(0) );
 		return false;
 	}
 	if ( animator->ModelDef()->ModelHandle() == NULL ) {
 		gameLocal.Warning( "idIK::Init: IK for entity '%s' at (%s) uses default model.",
-							self->name.c_str(), self->GetPhysics()->GetOrigin().ToString(0) );
+							ownerEntity->name.c_str(), ownerEntity->GetPhysics()->GetOrigin().ToString(0) );
 		return false;
 	}
 	model = animator->ModelHandle();
 	if ( model == NULL ) {
 		gameLocal.Warning( "idIK::Init: IK for entity '%s' at (%s) has no model set.",
-							self->name.c_str(), self->GetPhysics()->GetOrigin().ToString(0) );
+							ownerEntity->name.c_str(), ownerEntity->GetPhysics()->GetOrigin().ToString(0) );
 		return false;
 	}
 	modifiedAnim = animator->GetAnim( anim );
 	if ( modifiedAnim == 0 ) {
 		gameLocal.Warning( "idIK::Init: IK for entity '%s' at (%s) has no modified animation.",
-								self->name.c_str(), self->GetPhysics()->GetOrigin().ToString(0) );
+								ownerEntity->name.c_str(), ownerEntity->GetPhysics()->GetOrigin().ToString(0) );
 		return false;
 	}
 	
-	this->modelOffset = modelOffset;
+	this->modelOffset = ownerModelOffset;
 
 	return true;
 }
@@ -421,7 +421,7 @@ void idIK_Walk::Restore( idRestoreGame *savefile ) {
 idIK_Walk::Init
 ================
 */
-bool idIK_Walk::Init( idEntity *self, const char *anim, const idVec3 &modelOffset ) {
+bool idIK_Walk::Init( idEntity *ownerEntity, const char *anim, const idVec3 &ownerModelOffset ) {
 	int i;
 	float footSize;
 	idVec3 verts[4];
@@ -437,16 +437,16 @@ bool idIK_Walk::Init( idEntity *self, const char *anim, const idVec3 &modelOffse
 		idVec3(  1.0f, -1.0f, 0.0f )
 	};
 
-	if ( !self ) {
+	if ( !ownerEntity ) {
 		return false;
 	}
 
-	numLegs = Min( self->spawnArgs.GetInt( "ik_numLegs", "0" ), MAX_LEGS );
+	numLegs = Min( ownerEntity->spawnArgs.GetInt( "ik_numLegs", "0" ), MAX_LEGS );
 	if ( numLegs == 0 ) {
 		return true;
 	}
 
-	if ( !idIK::Init( self, anim, modelOffset ) ) {
+	if ( !idIK::Init( ownerEntity, anim, ownerModelOffset ) ) {
 		return false;
 	}
 
@@ -454,44 +454,44 @@ bool idIK_Walk::Init( idEntity *self, const char *anim, const idVec3 &modelOffse
 	idJointMat *joints = ( idJointMat * )_alloca16( numJoints * sizeof( joints[0] ) );
 
 	// create the animation frame used to setup the IK
-	gameEdit->ANIM_CreateAnimFrame( animator->ModelHandle(), animator->GetAnim( modifiedAnim )->MD5Anim( 0 ), numJoints, joints, 1, animator->ModelDef()->GetVisualOffset() + modelOffset, animator->RemoveOrigin() );
+	gameEdit->ANIM_CreateAnimFrame( animator->ModelHandle(), animator->GetAnim( modifiedAnim )->MD5Anim( 0 ), numJoints, joints, 1, animator->ModelDef()->GetVisualOffset() + ownerModelOffset, animator->RemoveOrigin() );
 
 	enabledLegs = 0;
 
 	// get all the joints
 	for ( i = 0; i < numLegs; i++ ) {
 
-		jointName = self->spawnArgs.GetString( va( "ik_foot%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_foot%d", i+1 ) );
 		footJoints[i] = animator->GetJointHandle( jointName );
 		if ( footJoints[i] == INVALID_JOINT ) {
 			gameLocal.Error( "idIK_Walk::Init: invalid foot joint '%s'", jointName );
 		}
 
-		jointName = self->spawnArgs.GetString( va( "ik_ankle%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_ankle%d", i+1 ) );
 		ankleJoints[i] = animator->GetJointHandle( jointName );
 		if ( ankleJoints[i] == INVALID_JOINT ) {
 			gameLocal.Error( "idIK_Walk::Init: invalid ankle joint '%s'", jointName );
 		}
 
-		jointName = self->spawnArgs.GetString( va( "ik_knee%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_knee%d", i+1 ) );
 		kneeJoints[i] = animator->GetJointHandle( jointName );
 		if ( kneeJoints[i] == INVALID_JOINT ) {
 			gameLocal.Error( "idIK_Walk::Init: invalid knee joint '%s'\n", jointName );
 		}
 
-		jointName = self->spawnArgs.GetString( va( "ik_hip%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_hip%d", i+1 ) );
 		hipJoints[i] = animator->GetJointHandle( jointName );
 		if ( hipJoints[i] == INVALID_JOINT ) {
 			gameLocal.Error( "idIK_Walk::Init: invalid hip joint '%s'\n", jointName );
 		}
 
-		jointName = self->spawnArgs.GetString( va( "ik_dir%d", i+1 ) );
+		jointName = ownerEntity->spawnArgs.GetString( va( "ik_dir%d", i+1 ) );
 		dirJoints[i] = animator->GetJointHandle( jointName );
 
 		enabledLegs |= 1 << i;
 	}
 
-	jointName = self->spawnArgs.GetString( "ik_waist" );
+	jointName = ownerEntity->spawnArgs.GetString( "ik_waist" );
 	waistJoint = animator->GetJointHandle( jointName );
 	if ( waistJoint == INVALID_JOINT ) {
 		gameLocal.Error( "idIK_Walk::Init: invalid waist joint '%s'\n", jointName );
@@ -530,19 +530,19 @@ bool idIK_Walk::Init( idEntity *self, const char *anim, const idVec3 &modelOffse
 		lowerLegToKneeJoint[i] = kneeAxis * axis.Transpose();
 	}
 
-	smoothing = self->spawnArgs.GetFloat( "ik_smoothing", "0.75" );
-	waistSmoothing = self->spawnArgs.GetFloat( "ik_waistSmoothing", "0.75" );
-	footShift = self->spawnArgs.GetFloat( "ik_footShift", "0" );
-	waistShift = self->spawnArgs.GetFloat( "ik_waistShift", "0" );
-	minWaistFloorDist = self->spawnArgs.GetFloat( "ik_minWaistFloorDist", "0" );
-	minWaistAnkleDist = self->spawnArgs.GetFloat( "ik_minWaistAnkleDist", "0" );
-	footUpTrace = self->spawnArgs.GetFloat( "ik_footUpTrace", "32" );
-	footDownTrace = self->spawnArgs.GetFloat( "ik_footDownTrace", "32" );
-	tiltWaist = self->spawnArgs.GetBool( "ik_tiltWaist", "0" );
-	usePivot = self->spawnArgs.GetBool( "ik_usePivot", "0" );
+	smoothing = ownerEntity->spawnArgs.GetFloat( "ik_smoothing", "0.75" );
+	waistSmoothing = ownerEntity->spawnArgs.GetFloat( "ik_waistSmoothing", "0.75" );
+	footShift = ownerEntity->spawnArgs.GetFloat( "ik_footShift", "0" );
+	waistShift = ownerEntity->spawnArgs.GetFloat( "ik_waistShift", "0" );
+	minWaistFloorDist = ownerEntity->spawnArgs.GetFloat( "ik_minWaistFloorDist", "0" );
+	minWaistAnkleDist = ownerEntity->spawnArgs.GetFloat( "ik_minWaistAnkleDist", "0" );
+	footUpTrace = ownerEntity->spawnArgs.GetFloat( "ik_footUpTrace", "32" );
+	footDownTrace = ownerEntity->spawnArgs.GetFloat( "ik_footDownTrace", "32" );
+	tiltWaist = ownerEntity->spawnArgs.GetBool( "ik_tiltWaist", "0" );
+	usePivot = ownerEntity->spawnArgs.GetBool( "ik_usePivot", "0" );
 
 	// setup a clip model for the feet
-	footSize = self->spawnArgs.GetFloat( "ik_footSize", "4" ) * 0.5f;
+	footSize = ownerEntity->spawnArgs.GetFloat( "ik_footSize", "4" ) * 0.5f;
 	if ( footSize > 0.0f ) {
 		for ( i = 0; i < 4; i++ ) {
 			verts[i] = footWinding[i] * footSize;
