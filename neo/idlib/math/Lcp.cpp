@@ -1215,15 +1215,15 @@ static bool LDLT_Factor_SIMD( idMatX & mat, idVecX & invDiag, const int n ) {
 				a3 -= mptr[blockIndex+3] * v[blockIndex+3];
 			}
 
-			float m0 = ( i - blockIndex > 0 ) ? mptr[blockIndex+0] : 0.0f;
-			float m1 = ( i - blockIndex > 1 ) ? mptr[blockIndex+1] : 0.0f;
-			float m2 = ( i - blockIndex > 2 ) ? mptr[blockIndex+2] : 0.0f;
-			float m3 = ( i - blockIndex > 3 ) ? mptr[blockIndex+3] : 0.0f;
+			float blockM0 = ( i - blockIndex > 0 ) ? mptr[blockIndex+0] : 0.0f;
+			float blockM1 = ( i - blockIndex > 1 ) ? mptr[blockIndex+1] : 0.0f;
+			float blockM2 = ( i - blockIndex > 2 ) ? mptr[blockIndex+2] : 0.0f;
+			float blockM3 = ( i - blockIndex > 3 ) ? mptr[blockIndex+3] : 0.0f;
 
-			a0 -= m0 * v[blockIndex+0];
-			a1 -= m1 * v[blockIndex+1];
-			a2 -= m2 * v[blockIndex+2];
-			a3 -= m3 * v[blockIndex+3];
+			a0 -= blockM0 * v[blockIndex+0];
+			a1 -= blockM1 * v[blockIndex+1];
+			a2 -= blockM2 * v[blockIndex+2];
+			a3 -= blockM3 * v[blockIndex+3];
 
 			mptr[i] = ( a0 + a1 + a2 + a3 ) * d;
 		}
@@ -1740,9 +1740,9 @@ bool idLCP_Square::FactorClamped() {
 idLCP_Square::SolveClamped
 ========================
 */
-void idLCP_Square::SolveClamped( idVecX & x, const float * b ) {
+void idLCP_Square::SolveClamped( idVecX & x, const float * matrixBArg ) {
 	// solve L
-	LowerTriangularSolve( clamped, x.ToFloatPtr(), b, numClamped, 0 );
+	LowerTriangularSolve( clamped, x.ToFloatPtr(), matrixBArg, numClamped, 0 );
 
 	// solve U
 	UpperTriangularSolve( clamped, diagonal.ToFloatPtr(), x.ToFloatPtr(), x.ToFloatPtr(), numClamped );
@@ -2351,10 +2351,10 @@ bool idLCP_Symmetric::FactorClamped() {
 idLCP_Symmetric::SolveClamped
 ========================
 */
-void idLCP_Symmetric::SolveClamped( idVecX &x, const float *b ) {
+void idLCP_Symmetric::SolveClamped( idVecX &x, const float *matrixBArg ) {
 
 	// solve L
-	LowerTriangularSolve( clamped, solveCache1.ToFloatPtr(), b, numClamped, clampedChangeStart );
+	LowerTriangularSolve( clamped, solveCache1.ToFloatPtr(), matrixBArg, numClamped, clampedChangeStart );
 
 	// scale with D
 	Multiply( solveCache2.ToFloatPtr(), solveCache1.ToFloatPtr(), diagonal.ToFloatPtr(), numClamped );
