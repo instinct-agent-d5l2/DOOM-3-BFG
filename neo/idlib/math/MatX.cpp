@@ -3895,19 +3895,19 @@ void idMatX::HessenbergReduction( idMatX &H ) {
 
 	// accumulate transformations
 	Identity();
-	for ( int m = high - 1; m >= low + 1; m-- ) {
-		if ( H[m][m-1] != 0.0f ) {
-			for ( i = m + 1; i <= high; i++ ) {
-				v[i] = H[i][m-1];
+	for ( int transformIndex = high - 1; transformIndex >= low + 1; transformIndex-- ) {
+		if ( H[transformIndex][transformIndex-1] != 0.0f ) {
+			for ( i = transformIndex + 1; i <= high; i++ ) {
+				v[i] = H[i][transformIndex-1];
 			}
-			for ( j = m; j <= high; j++ ) {
+			for ( j = transformIndex; j <= high; j++ ) {
 				g = 0.0f;
-				for ( i = m; i <= high; i++ ) {
+				for ( i = transformIndex; i <= high; i++ ) {
 					g += v[i] * (*this)[i][j];
 				}
 				// float division to avoid possible underflow
-				g = ( g / v[m] ) / H[m][m-1];
-				for ( i = m; i <= high; i++ ) {
+				g = ( g / v[transformIndex] ) / H[transformIndex][transformIndex-1];
+				for ( i = transformIndex; i <= high; i++ ) {
 					(*this)[i][j] += g * v[i];
 				}
 			}
