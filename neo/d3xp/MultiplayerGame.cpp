@@ -458,15 +458,15 @@ void idMultiplayerGame::UpdateScoreboard( idMenuHandler_Scoreboard * scoreboard,
 			info.spectateData = spectateData;
 
 			bool added = false;
-			for ( int i = 0; i < scoreboardInfo.Num(); ++i ) {
-				if ( info.team == scoreboardInfo[i].team ) {
-					if ( info.score > scoreboardInfo[i].score ) {
-						scoreboardInfo.Insert( info, i );
+			for ( int scoreboardIndex = 0; scoreboardIndex < scoreboardInfo.Num(); ++scoreboardIndex ) {
+				if ( info.team == scoreboardInfo[scoreboardIndex].team ) {
+					if ( info.score > scoreboardInfo[scoreboardIndex].score ) {
+						scoreboardInfo.Insert( info, scoreboardIndex );
 						added = true;
 						break;
 					}
-				} else if ( info.team < scoreboardInfo[i].team ) {
-					scoreboardInfo.Insert( info, i );
+				} else if ( info.team < scoreboardInfo[scoreboardIndex].team ) {
+					scoreboardInfo.Insert( info, scoreboardIndex );
 					added = true;
 					break;
 				}
@@ -1153,14 +1153,14 @@ void idMultiplayerGame::NewState( gameState_t news, idPlayer *player ) {
 			break;
 		}
 		case COUNTDOWN: {
-			idBitMsg	outMsg;
+			idBitMsg	countdownMsg;
 			byte		newMsgBuf[ 128 ];
 
 			warmupEndTime = gameLocal.serverTime + 1000*cvarSystem->GetCVarInteger( "g_countDown" );
 
-			outMsg.InitWrite( newMsgBuf, sizeof( newMsgBuf ) );
-			outMsg.WriteLong( warmupEndTime );
-			session->GetActingGameStateLobbyBase().SendReliable( GAME_RELIABLE_MESSAGE_WARMUPTIME, outMsg, false );
+			countdownMsg.InitWrite( newMsgBuf, sizeof( newMsgBuf ) );
+			countdownMsg.WriteLong( warmupEndTime );
+			session->GetActingGameStateLobbyBase().SendReliable( GAME_RELIABLE_MESSAGE_WARMUPTIME, countdownMsg, false );
 
 			// Reset all the scores.
 			for( i = 0; i < gameLocal.numClients; i++ ) {
