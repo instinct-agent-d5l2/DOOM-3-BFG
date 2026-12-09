@@ -1207,23 +1207,23 @@ static bool LDLT_Factor_SIMD( idMatX & mat, idVecX & invDiag, const int n ) {
 			float a2 = - mptr[2] * v[2];
 			float a3 = - mptr[3] * v[3];
 
-			int k = 4;
-			for ( ; k < i - 3; k += 4 ) {
-				a0 -= mptr[k+0] * v[k+0];
-				a1 -= mptr[k+1] * v[k+1];
-				a2 -= mptr[k+2] * v[k+2];
-				a3 -= mptr[k+3] * v[k+3];
+			int blockIndex = 4;
+			for ( ; blockIndex < i - 3; blockIndex += 4 ) {
+				a0 -= mptr[blockIndex+0] * v[blockIndex+0];
+				a1 -= mptr[blockIndex+1] * v[blockIndex+1];
+				a2 -= mptr[blockIndex+2] * v[blockIndex+2];
+				a3 -= mptr[blockIndex+3] * v[blockIndex+3];
 			}
 
-			float m0 = ( i - k > 0 ) ? mptr[k+0] : 0.0f;
-			float m1 = ( i - k > 1 ) ? mptr[k+1] : 0.0f;
-			float m2 = ( i - k > 2 ) ? mptr[k+2] : 0.0f;
-			float m3 = ( i - k > 3 ) ? mptr[k+3] : 0.0f;
+			float m0 = ( i - blockIndex > 0 ) ? mptr[blockIndex+0] : 0.0f;
+			float m1 = ( i - blockIndex > 1 ) ? mptr[blockIndex+1] : 0.0f;
+			float m2 = ( i - blockIndex > 2 ) ? mptr[blockIndex+2] : 0.0f;
+			float m3 = ( i - blockIndex > 3 ) ? mptr[blockIndex+3] : 0.0f;
 
-			a0 -= m0 * v[k+0];
-			a1 -= m1 * v[k+1];
-			a2 -= m2 * v[k+2];
-			a3 -= m3 * v[k+3];
+			a0 -= m0 * v[blockIndex+0];
+			a1 -= m1 * v[blockIndex+1];
+			a2 -= m2 * v[blockIndex+2];
+			a3 -= m3 * v[blockIndex+3];
 
 			mptr[i] = ( a0 + a1 + a2 + a3 ) * d;
 		}
