@@ -164,12 +164,12 @@ ID_INLINE int PC_NameHash( const char *name ) {
 idParser::AddDefineToHash
 ================
 */
-void idParser::AddDefineToHash( define_t *define, define_t **definehash ) {
+void idParser::AddDefineToHash( define_t *define, define_t **defineHashTable ) {
 	int hash;
 
 	hash = PC_NameHash(define->name);
-	define->hashnext = definehash[hash];
-	definehash[hash] = define;
+	define->hashnext = defineHashTable[hash];
+	defineHashTable[hash] = define;
 }
 
 /*
