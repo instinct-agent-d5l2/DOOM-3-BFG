@@ -308,14 +308,14 @@ idTypeDef::AddField
 Adds a new field to an object type.
 ================
 */
-void idTypeDef::AddField( idTypeDef *fieldtype, const char *name ) {
+void idTypeDef::AddField( idTypeDef *fieldtype, const char *parmNameArg ) {
 	if ( type != ev_object ) {
 		throw idCompileError( "idTypeDef::AddField : tried to add field to non-object type" );
 	}
 
 	parmTypes.Append( fieldtype );
 	idStr &parmName = parmNames.Alloc();
-	parmName = name;
+	parmName = parmNameArg;
 
 	if ( fieldtype->FieldType()->Inherits( &type_object ) ) {
 		size += type_object.Size();
@@ -1249,7 +1249,7 @@ idVarDef *idProgram::AllocDef( idTypeDef *type, const char *name, idVarDef *scop
 			scope->value.functionPtr->locals += type->Size();
 		} else if ( scope->TypeDef()->Inherits( &type_object ) ) {
 			idTypeDef	newtype( ev_field, NULL, "float field", 0, &type_float );
-			idTypeDef	*type = GetType( newtype, true );
+			idTypeDef	*localType = GetType( newtype, true );
 
 			// set the value to the variable's position in the object
 			def->value.ptrOffset = scope->TypeDef()->Size();
@@ -1257,14 +1257,14 @@ idVarDef *idProgram::AllocDef( idTypeDef *type, const char *name, idVarDef *scop
 			// make automatic defs for the vectors elements
 			// origin can be accessed as origin_x, origin_y, and origin_z
 			sprintf( element, "%s_x", def->Name() );
-			def_x = AllocDef( type, element, scope, constant );
+			def_x = AllocDef( localType, element, scope, constant );
 
 			sprintf( element, "%s_y", def->Name() );
-			def_y = AllocDef( type, element, scope, constant );
+			def_y = AllocDef( localType, element, scope, constant );
 			def_y->value.ptrOffset = def_x->value.ptrOffset + type_float.Size();
 
 			sprintf( element, "%s_z", def->Name() );
-			def_z = AllocDef( type, element, scope, constant );
+			def_z = AllocDef( localType, element, scope, constant );
 			def_z->value.ptrOffset = def_y->value.ptrOffset + type_float.Size();
 		} else {
 			// make automatic defs for the vectors elements
@@ -1297,11 +1297,11 @@ idVarDef *idProgram::AllocDef( idTypeDef *type, const char *name, idVarDef *scop
 		def->value.stackOffset	= scope->value.functionPtr->locals;
 		def->initialized		= idVarDef::stackVariable;
 
-		if ( type->Inherits( &type_object ) ) {
+		if ( localType->Inherits( &type_object ) ) {
 			// objects only have their entity number on the stack, not the entire object
 			scope->value.functionPtr->locals += type_object.Size();
 		} else {
-			scope->value.functionPtr->locals += type->Size();
+			scope->value.functionPtr->locals += localType->Size();
 		}
 	} else {
 		//
@@ -1323,10 +1323,10 @@ idVarDef *idProgram::AllocDef( idTypeDef *type, const char *name, idVarDef *scop
 ============
 idProgram::GetDef
 
-If type is NULL, it will match any type
+If localType is NULL, it will match any localType
 ============
 */
-idVarDef *idProgram::GetDef( const idTypeDef *type, const char *name, const idVarDef *scope ) const {
+idVarDef *idProgram::GetDef( const idTypeDef *localType, const char *name, const idVarDef *scope ) const {
 	idVarDef		*def;
 	idVarDef		*bestDef;
 	int				bestDepth;
@@ -1759,7 +1759,7 @@ void idProgram::CompileStats() {
 idProgram::CompileText
 ================
 */
-bool idProgram::CompileText( const char *source, const char *text, bool console ) {
+bool idProgram::CompileText( const char *source, const char *text, bool scriptConsole ) {
 	idCompiler	compiler;
 	int			i;
 	idVarDef	*def;
@@ -1770,7 +1770,7 @@ bool idProgram::CompileText( const char *source, const char *text, bool console 
 	filenum = GetFilenum( ospath );
 
 	try {
-		compiler.CompileFile( text, filename, console );
+		compiler.CompileFile( text, filename, scriptConsole );
 
 		// check to make sure all functions prototyped have code
 		for( i = 0; i < varDefs.Num(); i++ ) {
@@ -1784,7 +1784,7 @@ bool idProgram::CompileText( const char *source, const char *text, bool console 
 	}
 	
 	catch( idCompileError &err ) {
-		if ( console ) {
+		if ( scriptConsole ) {
 			gameLocal.Printf( "%s\n", err.GetError() );
 			return false;
 		} else {
@@ -1792,7 +1792,7 @@ bool idProgram::CompileText( const char *source, const char *text, bool console 
 		}
 	};
 
-	if ( !console ) {
+	if ( !scriptConsole ) {
 		CompileStats();
 	}
 
@@ -1825,15 +1825,15 @@ const function_t *idProgram::CompileFunction( const char *functionName, const ch
 idProgram::CompileFile
 ================
 */
-void idProgram::CompileFile( const char *filename ) {
+void idProgram::CompileFile( const char *sourceFilename ) {
 	char *src;
 	bool result;
 
-	if ( fileSystem->ReadFile( filename, ( void ** )&src, NULL ) < 0 ) {
-		gameLocal.Error( "Couldn't load %s\n", filename );
+	if ( fileSystem->ReadFile( sourceFilename, ( void ** )&src, NULL ) < 0 ) {
+		gameLocal.Error( "Couldn't load %s\n", sourceFilename );
 	}
 
-	result = CompileText( filename, src, false );
+	result = CompileText( sourceFilename, src, false );
 
 	fileSystem->FreeFile( src );
 
@@ -1842,7 +1842,7 @@ void idProgram::CompileFile( const char *filename ) {
 	}
 
 	if ( !result ) {
-		gameLocal.Error( "Compile failed in file %s.", filename );
+		gameLocal.Error( "Compile failed in file %s.", sourceFilename );
 	}
 }
 
