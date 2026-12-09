@@ -291,14 +291,14 @@ idTypeDef::AddFunctionParm
 Adds a new parameter for a function type.
 ================
 */
-void idTypeDef::AddFunctionParm( idTypeDef *parmtype, const char *parmName ) {
+void idTypeDef::AddFunctionParm( idTypeDef *parmtype, const char *parmNameArg ) {
 	if ( type != ev_function ) {
 		throw idCompileError( "idTypeDef::AddFunctionParm : tried to add parameter on non-function type" );
 	}
 
 	parmTypes.Append( parmtype );
 	idStr &parmName = parmNames.Alloc();
-	parmName = parmName;
+	parmName = parmNameArg;
 }
 
 /*
@@ -1297,11 +1297,11 @@ idVarDef *idProgram::AllocDef( idTypeDef *type, const char *name, idVarDef *scop
 		def->value.stackOffset	= scope->value.functionPtr->locals;
 		def->initialized		= idVarDef::stackVariable;
 
-		if ( localType->Inherits( &type_object ) ) {
+		if ( type->Inherits( &type_object ) ) {
 			// objects only have their entity number on the stack, not the entire object
 			scope->value.functionPtr->locals += type_object.Size();
 		} else {
-			scope->value.functionPtr->locals += localType->Size();
+			scope->value.functionPtr->locals += type->Size();
 		}
 	} else {
 		//
@@ -1323,10 +1323,10 @@ idVarDef *idProgram::AllocDef( idTypeDef *type, const char *name, idVarDef *scop
 ============
 idProgram::GetDef
 
-If localType is NULL, it will match any localType
+If type is NULL, it will match any type
 ============
 */
-idVarDef *idProgram::GetDef( const idTypeDef *localType, const char *name, const idVarDef *scope ) const {
+idVarDef *idProgram::GetDef( const idTypeDef *type, const char *name, const idVarDef *scope ) const {
 	idVarDef		*def;
 	idVarDef		*bestDef;
 	int				bestDepth;
