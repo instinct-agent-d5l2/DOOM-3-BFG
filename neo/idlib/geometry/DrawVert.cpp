@@ -54,23 +54,23 @@ int idShadowVert::CreateShadowCache( idShadowVert * shadowVertexCache, const idD
 idShadowVertSkinned::CreateShadowCache
 ===================
 */
-int idShadowVertSkinned::CreateShadowCache( idShadowVertSkinned * vertexCache, const idDrawVert *verts, const int numVerts ) {
+int idShadowVertSkinned::CreateShadowCache( idShadowVertSkinned * shadowVertexCache, const idDrawVert *verts, const int numVerts ) {
 	for ( int i = 0; i < numVerts; i++ ) {
-		vertexCache[0].xyzw[0] = verts[i].xyz[0];
-		vertexCache[0].xyzw[1] = verts[i].xyz[1];
-		vertexCache[0].xyzw[2] = verts[i].xyz[2];
-		vertexCache[0].xyzw[3] = 1.0f;
-		*(unsigned int *)vertexCache[0].color = *(unsigned int *)verts[i].color;
-		*(unsigned int *)vertexCache[0].color2 = *(unsigned int *)verts[i].color2;
+		shadowVertexCache[0].xyzw[0] = verts[i].xyz[0];
+		shadowVertexCache[0].xyzw[1] = verts[i].xyz[1];
+		shadowVertexCache[0].xyzw[2] = verts[i].xyz[2];
+		shadowVertexCache[0].xyzw[3] = 1.0f;
+		*(unsigned int *)shadowVertexCache[0].color = *(unsigned int *)verts[i].color;
+		*(unsigned int *)shadowVertexCache[0].color2 = *(unsigned int *)verts[i].color2;
 
-		vertexCache[1].xyzw[0] = verts[i].xyz[0];
-		vertexCache[1].xyzw[1] = verts[i].xyz[1];
-		vertexCache[1].xyzw[2] = verts[i].xyz[2];
-		vertexCache[1].xyzw[3] = 0.0f;
-		*(unsigned int *)vertexCache[1].color = *(unsigned int *)verts[i].color;
-		*(unsigned int *)vertexCache[1].color2 = *(unsigned int *)verts[i].color2;
+		shadowVertexCache[1].xyzw[0] = verts[i].xyz[0];
+		shadowVertexCache[1].xyzw[1] = verts[i].xyz[1];
+		shadowVertexCache[1].xyzw[2] = verts[i].xyz[2];
+		shadowVertexCache[1].xyzw[3] = 0.0f;
+		*(unsigned int *)shadowVertexCache[1].color = *(unsigned int *)verts[i].color;
+		*(unsigned int *)shadowVertexCache[1].color2 = *(unsigned int *)verts[i].color2;
 
-		vertexCache += 2;
+		shadowVertexCache += 2;
 	}
 	return numVerts * 2;
 }
