@@ -101,14 +101,14 @@ extern idComplex complex_origin;
 ID_INLINE idComplex::idComplex() {
 }
 
-ID_INLINE idComplex::idComplex( const float r, const float i ) {
-	this->r = r;
-	this->i = i;
+ID_INLINE idComplex::idComplex( const float real, const float imaginary ) {
+	this->r = real;
+	this->i = imaginary;
 }
 
-ID_INLINE void idComplex::Set( const float r, const float i ) {
-	this->r = r;
-	this->i = i;
+ID_INLINE void idComplex::Set( const float real, const float imaginary ) {
+	this->r = real;
+	this->i = imaginary;
 }
 
 ID_INLINE void idComplex::Zero() {
