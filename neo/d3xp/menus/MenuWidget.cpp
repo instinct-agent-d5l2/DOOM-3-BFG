@@ -175,9 +175,9 @@ void idMenuWidget::ReceiveEvent( const idWidgetEvent & event ) {
 	// the case, then you may need to increase the size of the focusChain list.
 	assert( focusRunawayCounter != 0 );
 	for ( int focusChainIndex = focusChain.Num() - 1; focusChainIndex >= 0; --focusChainIndex ) {
-		idMenuWidget * const focusedWidget = focusChain[ focusChainIndex ];
+		idMenuWidget * const focusChainWidget = focusChain[ focusChainIndex ];
 
-		if ( focusedWidget->ExecuteEvent( event ) ) {
+		if ( focusChainWidget->ExecuteEvent( event ) ) {
 			break;	// this widget has handled the event, so stop propagation
 		}
 	}
