@@ -1706,9 +1706,9 @@ void idAFConstraint_Hinge::SetLimit( const idVec3 &axis, const float angle, cons
 idAFConstraint_Hinge::SetLimitEpsilon
 ================
 */
-void idAFConstraint_Hinge::SetLimitEpsilon( const float e ) {
+void idAFConstraint_Hinge::SetLimitEpsilon( const float epsilonArg ) {
 	if ( coneLimit ) {
-		coneLimit->SetEpsilon( e );
+		coneLimit->SetEpsilon( epsilonArg );
 	}
 }
 
@@ -2717,12 +2717,12 @@ void idAFConstraint_Spring::SetAnchor( const idVec3 &worldAnchor1, const idVec3 
 idAFConstraint_Spring::SetSpring
 ================
 */
-void idAFConstraint_Spring::SetSpring( const float stretch, const float compress, const float damping, const float restLength ) {
-	assert( stretch >= 0.0f && compress >= 0.0f && restLength >= 0.0f );
+void idAFConstraint_Spring::SetSpring( const float stretch, const float compress, const float dampingValue, const float springRestLength ) {
+	assert( stretch >= 0.0f && compress >= 0.0f && springRestLength >= 0.0f );
 	this->kstretch = stretch;
 	this->kcompress = compress;
-	this->damping = damping;
-	this->restLength = restLength;
+	this->damping = dampingValue;
+	this->restLength = springRestLength;
 }
 
 /*
@@ -2730,10 +2730,10 @@ void idAFConstraint_Spring::SetSpring( const float stretch, const float compress
 idAFConstraint_Spring::SetLimit
 ================
 */
-void idAFConstraint_Spring::SetLimit( const float minLength, const float maxLength ) {
-	assert( minLength >= 0.0f && maxLength >= 0.0f && maxLength >= minLength );
-	this->minLength = minLength;
-	this->maxLength = maxLength;
+void idAFConstraint_Spring::SetLimit( const float minimumLength, const float maximumLength ) {
+	assert( minimumLength >= 0.0f && maximumLength >= 0.0f && maximumLength >= minimumLength );
+	this->minLength = minimumLength;
+	this->maxLength = maximumLength;
 }
 
 /*
@@ -3173,10 +3173,10 @@ idAFConstraint_ContactFriction::idAFConstraint_ContactFriction() {
 idAFConstraint_ContactFriction::Setup
 ================
 */
-void idAFConstraint_ContactFriction::Setup( idAFConstraint_Contact *cc ) {
-	this->cc = cc;
-	body1 = cc->GetBody1();
-	body2 = cc->GetBody2();
+void idAFConstraint_ContactFriction::Setup( idAFConstraint_Contact *constraintCount ) {
+	this->cc = constraintCount;
+	body1 = constraintCount->GetBody1();
+	body2 = constraintCount->GetBody2();
 }
 
 /*
@@ -3367,13 +3367,13 @@ idAFConstraint_ConeLimit::Setup
   the body1Axis is the axis in body1 space that should stay within the cone
 ================
 */
-void idAFConstraint_ConeLimit::Setup( idAFBody *b1, idAFBody *b2, const idVec3 &coneAnchor, const idVec3 &coneAxis, const float coneAngle, const idVec3 &body1Axis ) {
+void idAFConstraint_ConeLimit::Setup( idAFBody *b1, idAFBody *b2, const idVec3 &constraintConeAnchor, const idVec3 &constraintConeAxis, const float coneAngle, const idVec3 &constraintBody1Axis ) {
 	this->body1 = b1;
 	this->body2 = b2;
-	this->coneAxis = coneAxis;
+	this->coneAxis = constraintConeAxis;
 	this->coneAxis.Normalize();
-	this->coneAnchor = coneAnchor;
-	this->body1Axis = body1Axis;
+	this->coneAnchor = constraintConeAnchor;
+	this->body1Axis = constraintBody1Axis;
 	this->body1Axis.Normalize();
 	this->cosAngle = (float) cos( DEG2RAD( coneAngle * 0.5f ) );
 	this->sinHalfAngle = (float) sin( DEG2RAD( coneAngle * 0.25f ) );
@@ -3385,8 +3385,8 @@ void idAFConstraint_ConeLimit::Setup( idAFBody *b1, idAFBody *b2, const idVec3 &
 idAFConstraint_ConeLimit::SetAnchor
 ================
 */
-void idAFConstraint_ConeLimit::SetAnchor( const idVec3 &coneAnchor ) {
-	this->coneAnchor = coneAnchor;
+void idAFConstraint_ConeLimit::SetAnchor( const idVec3 &constraintConeAnchor ) {
+	this->coneAnchor = constraintConeAnchor;
 }
 
 /*
@@ -3394,8 +3394,8 @@ void idAFConstraint_ConeLimit::SetAnchor( const idVec3 &coneAnchor ) {
 idAFConstraint_ConeLimit::SetBody1Axis
 ================
 */
-void idAFConstraint_ConeLimit::SetBody1Axis( const idVec3 &body1Axis ) {
-	this->body1Axis = body1Axis;
+void idAFConstraint_ConeLimit::SetBody1Axis( const idVec3 &constraintBody1Axis ) {
+	this->body1Axis = constraintBody1Axis;
 }
 
 /*
@@ -3612,9 +3612,9 @@ idAFConstraint_PyramidLimit::idAFConstraint_PyramidLimit() {
 idAFConstraint_PyramidLimit::Setup
 ================
 */
-void idAFConstraint_PyramidLimit::Setup( idAFBody *b1, idAFBody *b2, const idVec3 &pyramidAnchor,
+void idAFConstraint_PyramidLimit::Setup( idAFBody *b1, idAFBody *b2, const idVec3 &constraintPyramidAnchor,
 								const idVec3 &pyramidAxis, const idVec3 &baseAxis,
-								const float pyramidAngle1, const float pyramidAngle2, const idVec3 &body1Axis ) {
+								const float pyramidAngle1, const float pyramidAngle2, const idVec3 &constraintBody1Axis ) {
 	body1 = b1;
 	body2 = b2;
 	// setup the base and make sure the basis is orthonormal
@@ -3625,7 +3625,7 @@ void idAFConstraint_PyramidLimit::Setup( idAFBody *b1, idAFBody *b2, const idVec
 	pyramidBasis[0].Normalize();
 	pyramidBasis[1] = pyramidBasis[0].Cross( pyramidBasis[2] );
 	// pyramid top
-	this->pyramidAnchor = pyramidAnchor;
+	this->pyramidAnchor = constraintPyramidAnchor;
 	// angles
 	cosAngle[0] = (float) cos( DEG2RAD( pyramidAngle1 * 0.5f ) );
 	cosAngle[1] = (float) cos( DEG2RAD( pyramidAngle2 * 0.5f ) );
@@ -3634,7 +3634,7 @@ void idAFConstraint_PyramidLimit::Setup( idAFBody *b1, idAFBody *b2, const idVec
 	cosHalfAngle[0] = (float) cos( DEG2RAD( pyramidAngle1 * 0.25f ) );
 	cosHalfAngle[1] = (float) cos( DEG2RAD( pyramidAngle2 * 0.25f ) );
 
-	this->body1Axis = body1Axis;
+	this->body1Axis = constraintBody1Axis;
 }
 
 /*
@@ -3642,8 +3642,8 @@ void idAFConstraint_PyramidLimit::Setup( idAFBody *b1, idAFBody *b2, const idVec
 idAFConstraint_PyramidLimit::SetAnchor
 ================
 */
-void idAFConstraint_PyramidLimit::SetAnchor( const idVec3 &pyramidAnchor ) {
-	this->pyramidAnchor = pyramidAnchor;
+void idAFConstraint_PyramidLimit::SetAnchor( const idVec3 &constraintPyramidAnchor ) {
+	this->pyramidAnchor = constraintPyramidAnchor;
 }
 
 /*
@@ -3651,8 +3651,8 @@ void idAFConstraint_PyramidLimit::SetAnchor( const idVec3 &pyramidAnchor ) {
 idAFConstraint_PyramidLimit::SetBody1Axis
 ================
 */
-void idAFConstraint_PyramidLimit::SetBody1Axis( const idVec3 &body1Axis ) {
-	this->body1Axis = body1Axis;
+void idAFConstraint_PyramidLimit::SetBody1Axis( const idVec3 &constraintBody1Axis ) {
+	this->body1Axis = constraintBody1Axis;
 }
 
 /*
@@ -3915,8 +3915,8 @@ idAFConstraint_Suspension::idAFConstraint_Suspension() {
 idAFConstraint_Suspension::Setup
 ================
 */
-void idAFConstraint_Suspension::Setup( const char *name, idAFBody *body, const idVec3 &origin, const idMat3 &axis, idClipModel *clipModel ) {
-	this->name = name;
+void idAFConstraint_Suspension::Setup( const char *constraintNameArg, idAFBody *body, const idVec3 &origin, const idMat3 &axis, idClipModel *clipModel ) {
+	this->name = constraintNameArg;
 	body1 = body;
 	body2 = NULL;
 	localOrigin = ( origin - body->GetWorldOrigin() ) * body->GetWorldAxis().Transpose();
@@ -4236,11 +4236,11 @@ void idAFBody::Init() {
 idAFBody::SetClipModel
 ================
 */
-void idAFBody::SetClipModel( idClipModel *clipModel ) {
-	if ( this->clipModel && this->clipModel != clipModel ) {
+void idAFBody::SetClipModel( idClipModel *afClipModelArg ) {
+	if ( this->clipModel && this->clipModel != afClipModelArg ) {
 		delete this->clipModel;
 	}
-	this->clipModel = clipModel;
+	this->clipModel = afClipModelArg;
 }
 
 /*
@@ -5832,10 +5832,10 @@ void idPhysics_AF::SetSuspendTime( const float minTime, const float maxTime ) {
 idPhysics_AF::SetSuspendTolerance
 ================
 */
-void idPhysics_AF::SetSuspendTolerance( const float noMoveTime, const float noMoveTranslation, const float noMoveRotation ) {
-	this->noMoveTime = noMoveTime;
-	this->noMoveTranslation = noMoveTranslation;
-	this->noMoveRotation = noMoveRotation;
+void idPhysics_AF::SetSuspendTolerance( const float noMoveDuration, const float noMoveTranslationArg, const float noMoveRotationArg ) {
+	this->noMoveTime = noMoveDuration;
+	this->noMoveTranslation = noMoveTranslationArg;
+	this->noMoveRotation = noMoveRotationArg;
 }
 
 /*
@@ -7348,7 +7348,7 @@ void idPhysics_AF::DeleteConstraint( const int id ) {
 idPhysics_AF::GetBodyContactConstraints
 ================
 */
-int idPhysics_AF::GetBodyContactConstraints( const int id, idAFConstraint_Contact *contacts[], int maxContacts ) const {
+int idPhysics_AF::GetBodyContactConstraints( const int id, idAFConstraint_Contact *contactList[], int maxContacts ) const {
 	int i, numContacts;
 	idAFBody *body;
 	idAFConstraint_Contact *contact;
@@ -7362,7 +7362,7 @@ int idPhysics_AF::GetBodyContactConstraints( const int id, idAFConstraint_Contac
 	for ( i = 0; i < contactConstraints.Num(); i++ ) {
 		contact = contactConstraints[i];
 		if ( contact->body1 == body || contact->body2 == body ) {
-			contacts[numContacts++] = contact;
+			contactList[numContacts++] = contact;
 			if ( numContacts >= maxContacts ) {
 				return numContacts;
 			}
