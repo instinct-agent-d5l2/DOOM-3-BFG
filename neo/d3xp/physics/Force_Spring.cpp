@@ -65,11 +65,11 @@ idForce_Spring::~idForce_Spring() {
 idForce_Spring::InitSpring
 ================
 */
-void idForce_Spring::InitSpring( float stretchStiffness, float compressionStiffness, float damping, float restLength ) {
+void idForce_Spring::InitSpring( float stretchStiffness, float compressionStiffness, float dampingValue, float springRestLength ) {
 	this->Kstretch = stretchStiffness;
 	this->Kcompress = compressionStiffness;
-	this->damping = damping;
-	this->restLength = restLength;
+	this->damping = dampingValue;
+	this->restLength = springRestLength;
 }
 
 /*
@@ -77,13 +77,13 @@ void idForce_Spring::InitSpring( float stretchStiffness, float compressionStiffn
 idForce_Spring::SetPosition
 ================
 */
-void idForce_Spring::SetPosition( idPhysics *physics1, int id1, const idVec3 &p1, idPhysics *physics2, int id2, const idVec3 &p2 ) {
-	this->physics1 = physics1;
-	this->id1 = id1;
-	this->p1 = p1;
-	this->physics2 = physics2;
-	this->id2 = id2;
-	this->p2 = p2;
+void idForce_Spring::SetPosition( idPhysics *firstPhysics, int firstBodyId, const idVec3 &firstPoint, idPhysics *secondPhysics, int secondBodyId, const idVec3 &secondPoint ) {
+	this->physics1 = firstPhysics;
+	this->id1 = firstBodyId;
+	this->p1 = firstPoint;
+	this->physics2 = secondPhysics;
+	this->id2 = secondBodyId;
+	this->p2 = secondPoint;
 }
 
 /*
