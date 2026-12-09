@@ -642,12 +642,12 @@ void idWeapon::Restore( idRestoreGame *savefile ) {
 		WeaponParticle_t newParticle;
 		memset(&newParticle, 0, sizeof(newParticle));
 
-		idStr name, particlename;
-		savefile->ReadString( name );
-		savefile->ReadString( particlename );
+		idStr newName, newParticleName;
+		savefile->ReadString( newName );
+		savefile->ReadString( newParticleName );
 
-		strcpy( newParticle.name, name.c_str() );
-		strcpy( newParticle.particlename, particlename.c_str() );
+		strcpy( newParticle.name, newName.c_str() );
+		strcpy( newParticle.particlename, newParticleName.c_str() );
 
 		savefile->ReadBool( newParticle.active );
 		savefile->ReadInt( newParticle.startTime );
