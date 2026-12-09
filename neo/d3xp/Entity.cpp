@@ -1508,14 +1508,14 @@ int idEntity::GetModelDefHandle() {
 idEntity::UpdateRenderEntity
 ================
 */
-bool idEntity::UpdateRenderEntity( renderEntity_s * renderEntity, const renderView_t * renderView ) {
+bool idEntity::UpdateRenderEntity( renderEntity_s * outRenderEntity, const renderView_t * renderView ) {
 
 	idAnimator * animator = GetAnimator();
 	if ( animator != NULL ) {
 		SetTimeState ts( timeGroup );
 		int currentTime = gameLocal.time;
-		if ( renderEntity != NULL ) {
-			currentTime = gameLocal.GetTimeGroupTime( renderEntity->timeGroup );
+		if ( outRenderEntity != NULL ) {
+			currentTime = gameLocal.GetTimeGroupTime( outRenderEntity->timeGroup );
 		}
 		return animator->CreateFrame( currentTime, false );
 	}
