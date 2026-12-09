@@ -72,10 +72,10 @@ void idForce_Drag::Init( float dampingValue ) {
 idForce_Drag::SetPhysics
 ================
 */
-void idForce_Drag::SetPhysics( idPhysics *phys, int forceId, const idVec3 &p ) {
+void idForce_Drag::SetPhysics( idPhysics *phys, int forceId, const idVec3 &dragPoint ) {
 	this->physics = phys;
 	this->id = forceId;
-	this->p = p;
+	this->p = dragPoint;
 }
 
 /*
