@@ -1284,11 +1284,11 @@ bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWo
 	int numLobbyUsers = lobby.GetNumLobbyUsers();
 	int lobbyUserNum = 0;
 	assert( numLobbyUsers == 1 );
-	for ( int i = 0; i < MAX_PLAYERS && lobbyUserNum < numLobbyUsers; i++ ) {
-		if ( entities[i] == NULL ) {
+	for ( int lobbyEntityIndex = 0; lobbyEntityIndex < MAX_PLAYERS && lobbyUserNum < numLobbyUsers; lobbyEntityIndex++ ) {
+		if ( entities[lobbyEntityIndex] == NULL ) {
 			continue;
 		}
-		lobbyUserIDs[i] = lobby.GetLobbyUserIdByOrdinal( lobbyUserNum++ );
+		lobbyUserIDs[lobbyEntityIndex] = lobby.GetLobbyUserIdByOrdinal( lobbyUserNum++ );
 	}
 
 	savegame.ReadInt( firstFreeEntityIndex[0] );
