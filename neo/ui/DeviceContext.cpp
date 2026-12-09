@@ -217,7 +217,7 @@ bool idDeviceContext::ClippedCoords(float *x, float *y, float *w, float *h, floa
 DrawStretchPic
 =============
 */
-void idDeviceContext::DrawWinding( idWinding & w, const idMaterial * mat ) {
+void idDeviceContext::DrawWinding( idWinding & w, const idMaterial * material ) {
 
 	idPlane p;
 
@@ -250,7 +250,7 @@ void idDeviceContext::DrawWinding( idWinding & w, const idMaterial * mat ) {
 	}
 	assert( numIndexes == ( w.GetNumPoints() - 2 ) * 3 );
 
-	idDrawVert * verts = renderSystem->AllocTris( w.GetNumPoints(), tempIndexes, numIndexes, mat );
+	idDrawVert * verts = renderSystem->AllocTris( w.GetNumPoints(), tempIndexes, numIndexes, material );
 	if ( verts == NULL ) {
 		return;
 	}
@@ -291,7 +291,7 @@ void idDeviceContext::DrawStretchPic(float x, float y, float w, float h, float s
 }
 
 
-void idDeviceContext::DrawMaterial(float x, float y, float w, float h, const idMaterial *mat, const idVec4 &color, float scalex, float scaley) {
+void idDeviceContext::DrawMaterial(float x, float y, float w, float h, const idMaterial *material, const idVec4 &color, float scalex, float scaley) {
 
 	renderSystem->SetColor(color);
 
@@ -333,10 +333,10 @@ void idDeviceContext::DrawMaterial(float x, float y, float w, float h, const idM
 		return;
 	}
 
-	DrawStretchPic( x, y, w, h, s0, t0, s1, t1, mat);
+	DrawStretchPic( x, y, w, h, s0, t0, s1, t1, material);
 }
 
-void idDeviceContext::DrawMaterialRotated(float x, float y, float w, float h, const idMaterial *mat, const idVec4 &color, float scalex, float scaley, float angle) {
+void idDeviceContext::DrawMaterialRotated(float x, float y, float w, float h, const idMaterial *material, const idVec4 &color, float scalex, float scaley, float angle) {
 	
 	renderSystem->SetColor(color);
 
@@ -378,7 +378,7 @@ void idDeviceContext::DrawMaterialRotated(float x, float y, float w, float h, co
 		return;
 	}
 
-	DrawStretchPicRotated( x, y, w, h, s0, t0, s1, t1, mat, angle);
+	DrawStretchPicRotated( x, y, w, h, s0, t0, s1, t1, material, angle);
 }
 
 void idDeviceContext::DrawStretchPicRotated(float x, float y, float w, float h, float s1, float t1, float s2, float t2, const idMaterial *shader, float angle) {
@@ -454,17 +454,17 @@ void idDeviceContext::DrawRect( float x, float y, float w, float h, float size, 
 	DrawStretchPic( x, y + h - size, w, size, 0, 0, 0, 0, whiteImage );
 }
 
-void idDeviceContext::DrawMaterialRect( float x, float y, float w, float h, float size, const idMaterial *mat, const idVec4 &color) {
+void idDeviceContext::DrawMaterialRect( float x, float y, float w, float h, float size, const idMaterial *material, const idVec4 &color) {
 
 	if ( color.w == 0.0f ) {
 		return;
 	}
 
 	renderSystem->SetColor(color);
-	DrawMaterial( x, y, size, h, mat, color );
-	DrawMaterial( x + w - size, y, size, h, mat, color );
-	DrawMaterial( x, y, w, size, mat, color );
-	DrawMaterial( x, y + h - size, w, size, mat, color );
+	DrawMaterial( x, y, size, h, material, color );
+	DrawMaterial( x + w - size, y, size, h, material, color );
+	DrawMaterial( x, y, w, size, material, color );
+	DrawMaterial( x, y + h - size, w, size, material, color );
 }
 
 
@@ -544,7 +544,7 @@ void idDeviceContext::PaintChar( float x, float y, const scaledGlyphInfo_t & gly
 	DrawStretchPic(x, y, w, h, s, t, s2, t2, hShader);
 }
 
-int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const char *text, float adjust, int limit, int style, int cursor) {
+int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const char *text, float adjust, int limit, int style, int textCursor) {
 	int			len;
 	idVec4		newColor;
 
@@ -571,12 +571,12 @@ int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const
 					newColor = idStr::ColorForIndex( charIndex );
 					newColor[3] = color[3];
 				}
-				if (cursor == charIndex-1 || cursor == charIndex) {
+				if (textCursor == charIndex-1 || textCursor == charIndex) {
 					float backup = 0.0f;
 					if ( prevGlyphSkip > 0.0f ) {
 						backup = ( prevGlyphSkip + adjust) / 5.0f;
 					}
-					if ( cursor == charIndex-1 ) {
+					if ( textCursor == charIndex-1 ) {
 						backup *= 2.0f;
 					} else {
 						renderSystem->SetColor(newColor);
@@ -592,13 +592,13 @@ int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const
 
 				PaintChar( x, y, glyphInfo );
 
-				if (cursor == charIndex-1) {
+				if (textCursor == charIndex-1) {
 					DrawEditCursor(x, y, scale);
 				}
 				x += glyphInfo.xSkip + adjust;
 			}
 		}
-		if (cursor == len) {
+		if (textCursor == len) {
 			DrawEditCursor(x, y, scale);
 		}
 	}
@@ -680,7 +680,7 @@ void idDeviceContext::DrawEditCursor( float x, float y, float scale ) {
  	PaintChar( x, y, glyphInfo );
 }
 
-int idDeviceContext::DrawText( const char *text, float textScale, int textAlign, idVec4 color, idRectangle rectDraw, bool wrap, int cursor, bool calcOnly, idList<int> *breaks, int limit ) {
+int idDeviceContext::DrawText( const char *text, float textScale, int textAlign, idVec4 color, idRectangle rectDraw, bool wrap, int textCursor, bool calcOnly, idList<int> *breaks, int limit ) {
 	int			count = 0;
 	int			charIndex = 0;
 	int			lastBreak = 0;
@@ -698,7 +698,7 @@ int idDeviceContext::DrawText( const char *text, float textScale, int textAlign,
 	idStr textBuffer;
 
 	if (!calcOnly && !(text && *text)) {
-		if (cursor == 0) {
+		if (textCursor == 0) {
 			renderSystem->SetColor(color);
 			DrawEditCursor(rectDraw.x, lineSkip + rectDraw.y, textScale);
 		}
@@ -772,26 +772,26 @@ int idDeviceContext::DrawText( const char *text, float textScale, int textAlign,
 				// This is a special case to handle breaking in the middle of a word.
 				// if we didn't do this, the cursor would appear on the end of this line
 				// and the beginning of the next.
-				if ( wordBreak && cursor >= lastBreak && lastBreak == textBuffer.Length() ) {
-					cursor++;
+				if ( wordBreak && textCursor >= lastBreak && lastBreak == textBuffer.Length() ) {
+					textCursor++;
 				}
 			}
 
 			// Draw what's in the current text buffer.
 			if (!calcOnly) {
 				if ( lastBreak > 0 ) {
-					count += DrawText(x, y, textScale, color, textBuffer.Left( lastBreak ).c_str(), 0, 0, 0, cursor);
+					count += DrawText(x, y, textScale, color, textBuffer.Left( lastBreak ).c_str(), 0, 0, 0, textCursor);
 					textBuffer = textBuffer.Right( textBuffer.Length() - lastBreak );
 				} else {
-					count += DrawText(x, y, textScale, color, textBuffer.c_str(), 0, 0, 0, cursor);
+					count += DrawText(x, y, textScale, color, textBuffer.c_str(), 0, 0, 0, textCursor);
 					textBuffer.Clear();
 				}
 			}
 
-			if ( cursor < lastBreak ) {
-				cursor = -1;
-			} else if ( cursor >= 0 ) {
-				cursor -= ( lastBreak + 1 );
+			if ( textCursor < lastBreak ) {
+				textCursor = -1;
+			} else if ( textCursor >= 0 ) {
+				textCursor -= ( lastBreak + 1 );
 			}
 
 			// If wrap is disabled return at this point.
@@ -996,10 +996,10 @@ idDeviceContextOptimized::DrawText
 =============
 */
 static triIndex_t quadPicIndexes[6] = { 3, 0, 2, 2, 0, 1 };
-int idDeviceContextOptimized::DrawText(float x, float y, float scale, idVec4 color, const char *text, float adjust, int limit, int style, int cursor) {
-	if ( !matIsIdentity || cursor != -1 ) {
+int idDeviceContextOptimized::DrawText(float x, float y, float scale, idVec4 color, const char *text, float adjust, int limit, int style, int textCursor) {
+	if ( !matIsIdentity || textCursor != -1 ) {
 		// fallback to old code
-		return idDeviceContext::DrawText( x, y, scale, color, text, adjust, limit, style, cursor );
+		return idDeviceContext::DrawText( x, y, scale, color, text, adjust, limit, style, textCursor );
 	}
 
 	idStr drawText = text;
