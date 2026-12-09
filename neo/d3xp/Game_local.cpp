@@ -3945,7 +3945,7 @@ void idGameLocal::RadiusDamage( const idVec3 &origin, idEntity *inflictor, idEnt
 idGameLocal::RadiusPush
 ==============
 */
-void idGameLocal::RadiusPush( const idVec3 &origin, const float radius, const float push, const idEntity *inflictor, const idEntity *ignore, float inflictorScale, const bool quake ) {
+void idGameLocal::RadiusPush( const idVec3 &origin, const float radius, const float pushMagnitude, const idEntity *inflictor, const idEntity *ignore, float inflictorScale, const bool quake ) {
 	int i, numListedClipModels;
 	idClipModel *clipModel;
 	idClipModel *clipModelList[ MAX_GENTITIES ];
@@ -4008,9 +4008,9 @@ void idGameLocal::RadiusPush( const idVec3 &origin, const float radius, const fl
 		}
 
 		if ( quake ) {
-			clipModel->GetEntity()->ApplyImpulse( world, clipModel->GetId(), clipModel->GetOrigin(), scale * push * dir );
+			clipModel->GetEntity()->ApplyImpulse( world, clipModel->GetId(), clipModel->GetOrigin(), scale * pushMagnitude * dir );
 		} else {
-			RadiusPushClipModel( origin, scale * push, clipModel );
+			RadiusPushClipModel( origin, scale * pushMagnitude, clipModel );
 		}
 	}
 }
@@ -4020,7 +4020,7 @@ void idGameLocal::RadiusPush( const idVec3 &origin, const float radius, const fl
 idGameLocal::RadiusPushClipModel
 ==============
 */
-void idGameLocal::RadiusPushClipModel( const idVec3 &origin, const float push, const idClipModel *clipModel ) {
+void idGameLocal::RadiusPushClipModel( const idVec3 &origin, const float pushMagnitude, const idClipModel *clipModel ) {
 	int i, j;
 	float dot, dist, area;
 	const idTraceModel *trm;
@@ -4033,7 +4033,7 @@ void idGameLocal::RadiusPushClipModel( const idVec3 &origin, const float push, c
 		impulse = clipModel->GetAbsBounds().GetCenter() - origin;
 		impulse.Normalize();
 		impulse.z += 1.0f;
-		clipModel->GetEntity()->ApplyImpulse( world, clipModel->GetId(), clipModel->GetOrigin(), push * impulse );
+		clipModel->GetEntity()->ApplyImpulse( world, clipModel->GetId(), clipModel->GetOrigin(), pushMagnitude * impulse );
 		return;
 	}
 
@@ -4062,7 +4062,7 @@ void idGameLocal::RadiusPushClipModel( const idVec3 &origin, const float push, c
 		// always push up for nicer effect
 		impulse.z -= 1.0f;
 		// scale impulse based on visible surface area and polygon angle
-		impulse *= push * ( dot * area * ( 1.0f / ( 4.0f * idMath::PI ) ) );
+		impulse *= pushMagnitude * ( dot * area * ( 1.0f / ( 4.0f * idMath::PI ) ) );
 		// scale away distance for nicer effect
 		impulse *= ( dist * 2.0f );
 		// impulse is applied to the center of the polygon
@@ -4217,8 +4217,8 @@ void idGameLocal::SetCamera( idCamera *cam ) {
 		// show all the player models
 		for( i = 0; i < numClients; i++ ) {
 			if ( entities[ i ] ) {
-				idPlayer *client = static_cast< idPlayer* >( entities[ i ] );
-				client->ExitCinematic();
+				idPlayer *exitClient = static_cast< idPlayer* >( entities[ i ] );
+				exitClient->ExitCinematic();
 			}
 		}
 	}
