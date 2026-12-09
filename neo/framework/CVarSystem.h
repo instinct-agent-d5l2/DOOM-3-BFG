@@ -143,10 +143,10 @@ public:
 	int						GetInteger() const { return internalVar->integerValue; }
 	float					GetFloat() const { return internalVar->floatValue; }
 
-	void					SetString( const char *value ) { internalVar->InternalSetString( value ); }
-	void					SetBool( const bool value ) { internalVar->InternalSetBool( value ); }
-	void					SetInteger( const int value ) { internalVar->InternalSetInteger( value ); }
-	void					SetFloat( const float value ) { internalVar->InternalSetFloat( value ); }
+	void					SetString( const char *newValue ) { internalVar->InternalSetString( newValue ); }
+	void					SetBool( const bool newValue ) { internalVar->InternalSetBool( newValue ); }
+	void					SetInteger( const int newValue ) { internalVar->InternalSetInteger( newValue ); }
+	void					SetFloat( const float newValue ) { internalVar->InternalSetFloat( newValue ); }
 
 	void					SetInternalVar( idCVar *cvar ) { internalVar = cvar; }
 
@@ -167,8 +167,8 @@ protected:
 	idCVar *				next;					// next statically declared cvar
 
 private:
-	void					Init( const char *name, const char *value, int flags, const char *description,
-									float valueMin, float valueMax, const char **valueStrings, argCompletion_t valueCompletion );
+	void					Init( const char *newName, const char *newValue, int newFlags, const char *newDescription,
+									float newValueMin, float newValueMax, const char **newValueStrings, argCompletion_t newValueCompletion );
 
 	virtual void			InternalSetString( const char *newValue ) {}
 	virtual void			InternalSetBool( const bool newValue ) {}
@@ -277,17 +277,17 @@ extern idCVarSystem *		cvarSystem;
 ===============================================================================
 */
 
-ID_INLINE void idCVar::Init( const char *name, const char *value, int flags, const char *description,
-							float valueMin, float valueMax, const char **valueStrings, argCompletion_t valueCompletion ) {
-	this->name = name;
-	this->value = value;
-	this->flags = flags;
-	this->description = description;
-	this->flags = flags | CVAR_STATIC;
-	this->valueMin = valueMin;
-	this->valueMax = valueMax;
-	this->valueStrings = valueStrings;
-	this->valueCompletion = valueCompletion;
+ID_INLINE void idCVar::Init( const char *newName, const char *newValue, int newFlags, const char *newDescription,
+							float newValueMin, float newValueMax, const char **newValueStrings, argCompletion_t newValueCompletion ) {
+	this->name = newName;
+	this->value = newValue;
+	this->flags = newFlags;
+	this->description = newDescription;
+	this->flags = newFlags | CVAR_STATIC;
+	this->valueMin = newValueMin;
+	this->valueMax = newValueMax;
+	this->valueStrings = newValueStrings;
+	this->valueCompletion = newValueCompletion;
 	this->integerValue = 0;
 	this->floatValue = 0.0f;
 	this->internalVar = this;
