@@ -409,7 +409,7 @@ void idMover::Show() {
 idMover::Killed
 ============
 */
-void idMover::Killed( idEntity *inflictor, idEntity *attacker, int damage, const idVec3 &dir, int location ) {
+void idMover::Killed( idEntity *inflictor, idEntity *attacker, int damageAmount, const idVec3 &dir, int location ) {
 	fl.takedamage = false;
 	ActivateTargets( this );
 }
@@ -1967,14 +1967,14 @@ void idElevator::BeginMove( idThread *thread ) {
 idElevator::GetDoor
 ================
 */
-idDoor *idElevator::GetDoor( const char *name ) {
+idDoor *idElevator::GetDoor( const char *doorName ) {
 	idEntity	*ent;
 	idEntity	*master;
 	idDoor		*doorEnt;
 
 	doorEnt = NULL;
-	if ( name && *name ) {
-		ent = gameLocal.FindEntity( name );
+	if ( doorName && *doorName ) {
+		ent = gameLocal.FindEntity( doorName );
 		if ( ent && ent->IsType( idDoor::Type ) ) {
 			doorEnt = static_cast<idDoor*>( ent );
 			master = doorEnt->GetMoveMaster();
@@ -3539,17 +3539,17 @@ void idDoor::Show() {
 idDoor::GetLocalTriggerPosition
 ================
 */
-void idDoor::GetLocalTriggerPosition( const idClipModel *trigger ) {
+void idDoor::GetLocalTriggerPosition( const idClipModel *triggerModel ) {
 	idVec3 origin;
 	idMat3 axis;
 
-	if ( !trigger ) {
+	if ( !triggerModel ) {
 		return;
 	}
 
 	GetMasterPosition( origin, axis );
-	localTriggerOrigin = ( trigger->GetOrigin() - origin ) * axis.Transpose();
-	localTriggerAxis = trigger->GetAxis() * axis.Transpose();
+	localTriggerOrigin = ( triggerModel->GetOrigin() - origin ) * axis.Transpose();
+	localTriggerAxis = triggerModel->GetAxis() * axis.Transpose();
 }
 
 /*
@@ -4356,17 +4356,17 @@ void idPlat::PostBind() {
 idPlat::GetLocalTriggerPosition
 ================
 */
-void idPlat::GetLocalTriggerPosition( const idClipModel *trigger ) {
+void idPlat::GetLocalTriggerPosition( const idClipModel *triggerModel ) {
 	idVec3 origin;
 	idMat3 axis;
 
-	if ( !trigger ) {
+	if ( !triggerModel ) {
 		return;
 	}
 
 	GetMasterPosition( origin, axis );
-	localTriggerOrigin = ( trigger->GetOrigin() - origin ) * axis.Transpose();
-	localTriggerAxis = trigger->GetAxis() * axis.Transpose();
+	localTriggerOrigin = ( triggerModel->GetOrigin() - origin ) * axis.Transpose();
+	localTriggerAxis = triggerModel->GetAxis() * axis.Transpose();
 }
 
 /*
