@@ -624,12 +624,12 @@ void idActor::Spawn() {
 	blink_max = SEC2MS( spawnArgs.GetFloat( "blink_max", "8" ) );
 
 	// set up the head anim if necessary
-	int headAnim = headAnimator->GetAnim( "def_head" );
-	if ( headAnim ) {
+	int headAnimHandle = headAnimator->GetAnim( "def_head" );
+	if ( headAnimHandle ) {
 		if ( headEnt ) {
-            headAnimator->CycleAnim( ANIMCHANNEL_ALL, headAnim, gameLocal.time, 0 );
+            headAnimator->CycleAnim( ANIMCHANNEL_ALL, headAnimHandle, gameLocal.time, 0 );
 		} else {
-			headAnimator->CycleAnim( ANIMCHANNEL_HEAD, headAnim, gameLocal.time, 0 );
+			headAnimator->CycleAnim( ANIMCHANNEL_HEAD, headAnimHandle, gameLocal.time, 0 );
 		}
 	}
 
