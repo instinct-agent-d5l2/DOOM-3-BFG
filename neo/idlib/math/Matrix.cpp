@@ -1612,14 +1612,14 @@ bool idMat5::InverseFastSelf() {
 	//	  2*1  =   2 divisions
 	idMat3 r0, r1, r2, r3;
 	float c0, c1, c2, det, invDet;
-	float *mat = reinterpret_cast<float *>(this);
+	float *matrixData = reinterpret_cast<float *>(this);
 
 	// r0 = m0.Inverse();	// 3x3
-	c0 = mat[1*5+1] * mat[2*5+2] - mat[1*5+2] * mat[2*5+1];
-	c1 = mat[1*5+2] * mat[2*5+0] - mat[1*5+0] * mat[2*5+2];
-	c2 = mat[1*5+0] * mat[2*5+1] - mat[1*5+1] * mat[2*5+0];
+	c0 = matrixData[1*5+1] * matrixData[2*5+2] - matrixData[1*5+2] * matrixData[2*5+1];
+	c1 = matrixData[1*5+2] * matrixData[2*5+0] - matrixData[1*5+0] * matrixData[2*5+2];
+	c2 = matrixData[1*5+0] * matrixData[2*5+1] - matrixData[1*5+1] * matrixData[2*5+0];
 
-	det = mat[0*5+0] * c0 + mat[0*5+1] * c1 + mat[0*5+2] * c2;
+	det = matrixData[0*5+0] * c0 + matrixData[0*5+1] * c1 + matrixData[0*5+2] * c2;
 
 	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
@@ -1628,34 +1628,34 @@ bool idMat5::InverseFastSelf() {
 	invDet = 1.0f / det;
 
 	r0[0][0] = c0 * invDet;
-	r0[0][1] = ( mat[0*5+2] * mat[2*5+1] - mat[0*5+1] * mat[2*5+2] ) * invDet;
-	r0[0][2] = ( mat[0*5+1] * mat[1*5+2] - mat[0*5+2] * mat[1*5+1] ) * invDet;
+	r0[0][1] = ( matrixData[0*5+2] * matrixData[2*5+1] - matrixData[0*5+1] * matrixData[2*5+2] ) * invDet;
+	r0[0][2] = ( matrixData[0*5+1] * matrixData[1*5+2] - matrixData[0*5+2] * matrixData[1*5+1] ) * invDet;
 	r0[1][0] = c1 * invDet;
-	r0[1][1] = ( mat[0*5+0] * mat[2*5+2] - mat[0*5+2] * mat[2*5+0] ) * invDet;
-	r0[1][2] = ( mat[0*5+2] * mat[1*5+0] - mat[0*5+0] * mat[1*5+2] ) * invDet;
+	r0[1][1] = ( matrixData[0*5+0] * matrixData[2*5+2] - matrixData[0*5+2] * matrixData[2*5+0] ) * invDet;
+	r0[1][2] = ( matrixData[0*5+2] * matrixData[1*5+0] - matrixData[0*5+0] * matrixData[1*5+2] ) * invDet;
 	r0[2][0] = c2 * invDet;
-	r0[2][1] = ( mat[0*5+1] * mat[2*5+0] - mat[0*5+0] * mat[2*5+1] ) * invDet;
-	r0[2][2] = ( mat[0*5+0] * mat[1*5+1] - mat[0*5+1] * mat[1*5+0] ) * invDet;
+	r0[2][1] = ( matrixData[0*5+1] * matrixData[2*5+0] - matrixData[0*5+0] * matrixData[2*5+1] ) * invDet;
+	r0[2][2] = ( matrixData[0*5+0] * matrixData[1*5+1] - matrixData[0*5+1] * matrixData[1*5+0] ) * invDet;
 
 	// r1 = r0 * m1;		// 3x2 = 3x3 * 3x2
-	r1[0][0] = r0[0][0] * mat[0*5+3] + r0[0][1] * mat[1*5+3] + r0[0][2] * mat[2*5+3];
-	r1[0][1] = r0[0][0] * mat[0*5+4] + r0[0][1] * mat[1*5+4] + r0[0][2] * mat[2*5+4];
-	r1[1][0] = r0[1][0] * mat[0*5+3] + r0[1][1] * mat[1*5+3] + r0[1][2] * mat[2*5+3];
-	r1[1][1] = r0[1][0] * mat[0*5+4] + r0[1][1] * mat[1*5+4] + r0[1][2] * mat[2*5+4];
-	r1[2][0] = r0[2][0] * mat[0*5+3] + r0[2][1] * mat[1*5+3] + r0[2][2] * mat[2*5+3];
-	r1[2][1] = r0[2][0] * mat[0*5+4] + r0[2][1] * mat[1*5+4] + r0[2][2] * mat[2*5+4];
+	r1[0][0] = r0[0][0] * matrixData[0*5+3] + r0[0][1] * matrixData[1*5+3] + r0[0][2] * matrixData[2*5+3];
+	r1[0][1] = r0[0][0] * matrixData[0*5+4] + r0[0][1] * matrixData[1*5+4] + r0[0][2] * matrixData[2*5+4];
+	r1[1][0] = r0[1][0] * matrixData[0*5+3] + r0[1][1] * matrixData[1*5+3] + r0[1][2] * matrixData[2*5+3];
+	r1[1][1] = r0[1][0] * matrixData[0*5+4] + r0[1][1] * matrixData[1*5+4] + r0[1][2] * matrixData[2*5+4];
+	r1[2][0] = r0[2][0] * matrixData[0*5+3] + r0[2][1] * matrixData[1*5+3] + r0[2][2] * matrixData[2*5+3];
+	r1[2][1] = r0[2][0] * matrixData[0*5+4] + r0[2][1] * matrixData[1*5+4] + r0[2][2] * matrixData[2*5+4];
 
 	// r2 = m2 * r1;		// 2x2 = 2x3 * 3x2
-	r2[0][0] = mat[3*5+0] * r1[0][0] + mat[3*5+1] * r1[1][0] + mat[3*5+2] * r1[2][0];
-	r2[0][1] = mat[3*5+0] * r1[0][1] + mat[3*5+1] * r1[1][1] + mat[3*5+2] * r1[2][1];
-	r2[1][0] = mat[4*5+0] * r1[0][0] + mat[4*5+1] * r1[1][0] + mat[4*5+2] * r1[2][0];
-	r2[1][1] = mat[4*5+0] * r1[0][1] + mat[4*5+1] * r1[1][1] + mat[4*5+2] * r1[2][1];
+	r2[0][0] = matrixData[3*5+0] * r1[0][0] + matrixData[3*5+1] * r1[1][0] + matrixData[3*5+2] * r1[2][0];
+	r2[0][1] = matrixData[3*5+0] * r1[0][1] + matrixData[3*5+1] * r1[1][1] + matrixData[3*5+2] * r1[2][1];
+	r2[1][0] = matrixData[4*5+0] * r1[0][0] + matrixData[4*5+1] * r1[1][0] + matrixData[4*5+2] * r1[2][0];
+	r2[1][1] = matrixData[4*5+0] * r1[0][1] + matrixData[4*5+1] * r1[1][1] + matrixData[4*5+2] * r1[2][1];
 
 	// r3 = r2 - m3;		// 2x2 = 2x2 - 2x2
-	r3[0][0] = r2[0][0] - mat[3*5+3];
-	r3[0][1] = r2[0][1] - mat[3*5+4];
-	r3[1][0] = r2[1][0] - mat[4*5+3];
-	r3[1][1] = r2[1][1] - mat[4*5+4];
+	r3[0][0] = r2[0][0] - matrixData[3*5+3];
+	r3[0][1] = r2[0][1] - matrixData[3*5+4];
+	r3[1][0] = r2[1][0] - matrixData[4*5+3];
+	r3[1][1] = r2[1][1] - matrixData[4*5+4];
 
 	// r3.InverseSelf();	// 2x2
 	det = r3[0][0] * r3[1][1] - r3[0][1] * r3[1][0];
@@ -1673,45 +1673,45 @@ bool idMat5::InverseFastSelf() {
 	r3[1][1] =   c0 * invDet;
 
 	// r2 = m2 * r0;		// 2x3 = 2x3 * 3x3
-	r2[0][0] = mat[3*5+0] * r0[0][0] + mat[3*5+1] * r0[1][0] + mat[3*5+2] * r0[2][0];
-	r2[0][1] = mat[3*5+0] * r0[0][1] + mat[3*5+1] * r0[1][1] + mat[3*5+2] * r0[2][1];
-	r2[0][2] = mat[3*5+0] * r0[0][2] + mat[3*5+1] * r0[1][2] + mat[3*5+2] * r0[2][2];
-	r2[1][0] = mat[4*5+0] * r0[0][0] + mat[4*5+1] * r0[1][0] + mat[4*5+2] * r0[2][0];
-	r2[1][1] = mat[4*5+0] * r0[0][1] + mat[4*5+1] * r0[1][1] + mat[4*5+2] * r0[2][1];
-	r2[1][2] = mat[4*5+0] * r0[0][2] + mat[4*5+1] * r0[1][2] + mat[4*5+2] * r0[2][2];
+	r2[0][0] = matrixData[3*5+0] * r0[0][0] + matrixData[3*5+1] * r0[1][0] + matrixData[3*5+2] * r0[2][0];
+	r2[0][1] = matrixData[3*5+0] * r0[0][1] + matrixData[3*5+1] * r0[1][1] + matrixData[3*5+2] * r0[2][1];
+	r2[0][2] = matrixData[3*5+0] * r0[0][2] + matrixData[3*5+1] * r0[1][2] + matrixData[3*5+2] * r0[2][2];
+	r2[1][0] = matrixData[4*5+0] * r0[0][0] + matrixData[4*5+1] * r0[1][0] + matrixData[4*5+2] * r0[2][0];
+	r2[1][1] = matrixData[4*5+0] * r0[0][1] + matrixData[4*5+1] * r0[1][1] + matrixData[4*5+2] * r0[2][1];
+	r2[1][2] = matrixData[4*5+0] * r0[0][2] + matrixData[4*5+1] * r0[1][2] + matrixData[4*5+2] * r0[2][2];
 
 	// m2 = r3 * r2;		// 2x3 = 2x2 * 2x3
-	mat[3*5+0] = r3[0][0] * r2[0][0] + r3[0][1] * r2[1][0];
-	mat[3*5+1] = r3[0][0] * r2[0][1] + r3[0][1] * r2[1][1];
-	mat[3*5+2] = r3[0][0] * r2[0][2] + r3[0][1] * r2[1][2];
-	mat[4*5+0] = r3[1][0] * r2[0][0] + r3[1][1] * r2[1][0];
-	mat[4*5+1] = r3[1][0] * r2[0][1] + r3[1][1] * r2[1][1];
-	mat[4*5+2] = r3[1][0] * r2[0][2] + r3[1][1] * r2[1][2];
+	matrixData[3*5+0] = r3[0][0] * r2[0][0] + r3[0][1] * r2[1][0];
+	matrixData[3*5+1] = r3[0][0] * r2[0][1] + r3[0][1] * r2[1][1];
+	matrixData[3*5+2] = r3[0][0] * r2[0][2] + r3[0][1] * r2[1][2];
+	matrixData[4*5+0] = r3[1][0] * r2[0][0] + r3[1][1] * r2[1][0];
+	matrixData[4*5+1] = r3[1][0] * r2[0][1] + r3[1][1] * r2[1][1];
+	matrixData[4*5+2] = r3[1][0] * r2[0][2] + r3[1][1] * r2[1][2];
 
 	// m0 = r0 - r1 * m2;	// 3x3 = 3x3 - 3x2 * 2x3
-	mat[0*5+0] = r0[0][0] - r1[0][0] * mat[3*5+0] - r1[0][1] * mat[4*5+0];
-	mat[0*5+1] = r0[0][1] - r1[0][0] * mat[3*5+1] - r1[0][1] * mat[4*5+1];
-	mat[0*5+2] = r0[0][2] - r1[0][0] * mat[3*5+2] - r1[0][1] * mat[4*5+2];
-	mat[1*5+0] = r0[1][0] - r1[1][0] * mat[3*5+0] - r1[1][1] * mat[4*5+0];
-	mat[1*5+1] = r0[1][1] - r1[1][0] * mat[3*5+1] - r1[1][1] * mat[4*5+1];
-	mat[1*5+2] = r0[1][2] - r1[1][0] * mat[3*5+2] - r1[1][1] * mat[4*5+2];
-	mat[2*5+0] = r0[2][0] - r1[2][0] * mat[3*5+0] - r1[2][1] * mat[4*5+0];
-	mat[2*5+1] = r0[2][1] - r1[2][0] * mat[3*5+1] - r1[2][1] * mat[4*5+1];
-	mat[2*5+2] = r0[2][2] - r1[2][0] * mat[3*5+2] - r1[2][1] * mat[4*5+2];
+	matrixData[0*5+0] = r0[0][0] - r1[0][0] * matrixData[3*5+0] - r1[0][1] * matrixData[4*5+0];
+	matrixData[0*5+1] = r0[0][1] - r1[0][0] * matrixData[3*5+1] - r1[0][1] * matrixData[4*5+1];
+	matrixData[0*5+2] = r0[0][2] - r1[0][0] * matrixData[3*5+2] - r1[0][1] * matrixData[4*5+2];
+	matrixData[1*5+0] = r0[1][0] - r1[1][0] * matrixData[3*5+0] - r1[1][1] * matrixData[4*5+0];
+	matrixData[1*5+1] = r0[1][1] - r1[1][0] * matrixData[3*5+1] - r1[1][1] * matrixData[4*5+1];
+	matrixData[1*5+2] = r0[1][2] - r1[1][0] * matrixData[3*5+2] - r1[1][1] * matrixData[4*5+2];
+	matrixData[2*5+0] = r0[2][0] - r1[2][0] * matrixData[3*5+0] - r1[2][1] * matrixData[4*5+0];
+	matrixData[2*5+1] = r0[2][1] - r1[2][0] * matrixData[3*5+1] - r1[2][1] * matrixData[4*5+1];
+	matrixData[2*5+2] = r0[2][2] - r1[2][0] * matrixData[3*5+2] - r1[2][1] * matrixData[4*5+2];
 
 	// m1 = r1 * r3;		// 3x2 = 3x2 * 2x2
-	mat[0*5+3] = r1[0][0] * r3[0][0] + r1[0][1] * r3[1][0];
-	mat[0*5+4] = r1[0][0] * r3[0][1] + r1[0][1] * r3[1][1];
-	mat[1*5+3] = r1[1][0] * r3[0][0] + r1[1][1] * r3[1][0];
-	mat[1*5+4] = r1[1][0] * r3[0][1] + r1[1][1] * r3[1][1];
-	mat[2*5+3] = r1[2][0] * r3[0][0] + r1[2][1] * r3[1][0];
-	mat[2*5+4] = r1[2][0] * r3[0][1] + r1[2][1] * r3[1][1];
+	matrixData[0*5+3] = r1[0][0] * r3[0][0] + r1[0][1] * r3[1][0];
+	matrixData[0*5+4] = r1[0][0] * r3[0][1] + r1[0][1] * r3[1][1];
+	matrixData[1*5+3] = r1[1][0] * r3[0][0] + r1[1][1] * r3[1][0];
+	matrixData[1*5+4] = r1[1][0] * r3[0][1] + r1[1][1] * r3[1][1];
+	matrixData[2*5+3] = r1[2][0] * r3[0][0] + r1[2][1] * r3[1][0];
+	matrixData[2*5+4] = r1[2][0] * r3[0][1] + r1[2][1] * r3[1][1];
 
 	// m3 = -r3;			// 2x2 = - 2x2
-	mat[3*5+3] = -r3[0][0];
-	mat[3*5+4] = -r3[0][1];
-	mat[4*5+3] = -r3[1][0];
-	mat[4*5+4] = -r3[1][1];
+	matrixData[3*5+3] = -r3[0][0];
+	matrixData[3*5+4] = -r3[0][1];
+	matrixData[4*5+3] = -r3[1][0];
+	matrixData[4*5+4] = -r3[1][1];
 
 	return true;
 #endif
