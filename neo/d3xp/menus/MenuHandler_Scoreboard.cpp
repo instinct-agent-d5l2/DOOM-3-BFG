@@ -104,10 +104,10 @@ void idMenuHandler_Scoreboard::ActivateMenu( bool show ) {
 
 	if ( show ) {
 
-		idMenuWidget_CommandBar * cmdBar = dynamic_cast< idMenuWidget_CommandBar * >( GetChildFromIndex( SCOREBOARD_WIDGET_CMD_BAR ) );
-		if ( cmdBar != NULL ) {
-			cmdBar->ClearAllButtons();
-			cmdBar->Update();
+		idMenuWidget_CommandBar * scoreboardCommandBarWidget = dynamic_cast< idMenuWidget_CommandBar * >( GetChildFromIndex( SCOREBOARD_WIDGET_CMD_BAR ) );
+		if ( scoreboardCommandBarWidget != NULL ) {
+			scoreboardCommandBarWidget->ClearAllButtons();
+			scoreboardCommandBarWidget->Update();
 		}
 
 		nextScreen = SCOREBOARD_AREA_INVALID;
