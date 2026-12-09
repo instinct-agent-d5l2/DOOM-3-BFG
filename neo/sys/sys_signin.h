@@ -62,7 +62,7 @@ public:
 	  // Common helper functions
 	  //================================================================================
 
-	  void 					SetDesiredLocalUsers( int minDesiredLocalUsers, int maxDesiredLocalUsers ) { this->minDesiredLocalUsers = minDesiredLocalUsers; this->maxDesiredLocalUsers = maxDesiredLocalUsers; }
+	  void 					SetDesiredLocalUsers( int newMinDesiredLocalUsers, int newMaxDesiredLocalUsers ) { this->minDesiredLocalUsers = newMinDesiredLocalUsers; this->maxDesiredLocalUsers = newMaxDesiredLocalUsers; }
 	  bool 					ProcessInputEvent( const sysEvent_t * ev );
 	  idPlayerProfile *		GetDefaultProfile();
 
