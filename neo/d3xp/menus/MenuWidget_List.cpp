@@ -135,7 +135,7 @@ Pure functional encapsulation of how to calculate a new index and offset based o
 chose to move through the list.
 ========================
 */
-void idMenuWidget_List::CalculatePositionFromIndexDelta( int & outIndex, int & outOffset, const int currentIndex, const int currentOffset, const int windowSize, const int maxSize, const int indexDelta, const bool allowWrapping, const bool wrapAround ) const {
+void idMenuWidget_List::CalculatePositionFromIndexDelta( int & outIndex, int & outOffset, const int currentIndex, const int currentOffset, const int windowSize, const int maxSize, const int indexDelta, const bool allowWrappingOption, const bool wrapAround ) const {
 	assert( indexDelta != 0 );
 	
 	int newIndex = currentIndex + indexDelta;
@@ -144,7 +144,7 @@ void idMenuWidget_List::CalculatePositionFromIndexDelta( int & outIndex, int & o
 	if ( indexDelta > 0 ) {
 		// moving down the list
 		if ( newIndex > maxSize - 1 ) {
-			if ( allowWrapping ) {
+			if ( allowWrappingOption ) {
 				if ( wrapAround ) {
 					wrapped = true;
 					newIndex = 0 + ( newIndex - maxSize );
@@ -158,7 +158,7 @@ void idMenuWidget_List::CalculatePositionFromIndexDelta( int & outIndex, int & o
 	} else {
 		// moving up the list
 		if ( newIndex < 0 ) {
-			if ( allowWrapping ) {
+			if ( allowWrappingOption ) {
 				if ( wrapAround ) {
 					newIndex = maxSize + newIndex;
 				} else {
