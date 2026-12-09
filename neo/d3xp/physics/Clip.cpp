@@ -1442,7 +1442,7 @@ idClip::Contacts
 */
 int idClip::Contacts( contactInfo_t *contacts, const int maxContacts, const idVec3 &start, const idVec6 &dir, const float depth,
 					 const idClipModel *mdl, const idMat3 &trmAxis, int contentMask, const idEntity *passEntity ) {
-	int i, j, num, n, numContacts;
+	int i, j, num, n, contactCount;
 	idClipModel *touch, *clipModelList[MAX_GENTITIES];
 	idBounds traceBounds;
 	const idTraceModel *trm;
@@ -1451,19 +1451,19 @@ int idClip::Contacts( contactInfo_t *contacts, const int maxContacts, const idVe
 
 	if ( !passEntity || passEntity->entityNumber != ENTITYNUM_WORLD ) {
 		// test world
-		idClip::numContacts++;
-		numContacts = collisionModelManager->Contacts( contacts, maxContacts, start, dir, depth, trm, trmAxis, contentMask, 0, vec3_origin, mat3_default );
+		idClip::contactCount++;
+		contactCount = collisionModelManager->Contacts( contacts, maxContacts, start, dir, depth, trm, trmAxis, contentMask, 0, vec3_origin, mat3_default );
 	} else {
-		numContacts = 0;
+		contactCount = 0;
 	}
 
-	for ( i = 0; i < numContacts; i++ ) {
+	for ( i = 0; i < contactCount; i++ ) {
 		contacts[i].entityNum = ENTITYNUM_WORLD;
 		contacts[i].id = 0;
 	}
 
-	if ( numContacts >= maxContacts ) {
-		return numContacts;
+	if ( contactCount >= maxContacts ) {
+		return contactCount;
 	}
 
 	if ( !trm ) {
@@ -1487,23 +1487,23 @@ int idClip::Contacts( contactInfo_t *contacts, const int maxContacts, const idVe
 			continue;
 		}
 
-		idClip::numContacts++;
-		n = collisionModelManager->Contacts( contacts + numContacts, maxContacts - numContacts,
+		idClip::contactCount++;
+		n = collisionModelManager->Contacts( contacts + contactCount, maxContacts - contactCount,
 								start, dir, depth, trm, trmAxis, contentMask,
 									touch->Handle(), touch->origin, touch->axis );
 
 		for ( j = 0; j < n; j++ ) {
-			contacts[numContacts].entityNum = touch->entity->entityNumber;
-			contacts[numContacts].id = touch->id;
-			numContacts++;
+			contacts[contactCount].entityNum = touch->entity->entityNumber;
+			contacts[contactCount].id = touch->id;
+			contactCount++;
 		}
 
-		if ( numContacts >= maxContacts ) {
+		if ( contactCount >= maxContacts ) {
 			break;
 		}
 	}
 
-	return numContacts;
+	return contactCount;
 }
 
 /*
