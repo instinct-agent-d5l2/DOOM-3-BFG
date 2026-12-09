@@ -594,12 +594,12 @@ void idAFConstraint_BallAndSocketJoint::SetPyramidLimit( const idVec3 &pyramidAx
 idAFConstraint_BallAndSocketJoint::SetLimitEpsilon
 ================
 */
-void idAFConstraint_BallAndSocketJoint::SetLimitEpsilon( const float e ) {
+void idAFConstraint_BallAndSocketJoint::SetLimitEpsilon( const float epsilon ) {
 	if ( coneLimit ) {
-		coneLimit->SetEpsilon( e );
+		coneLimit->SetEpsilon( epsilon );
 	}
 	if ( pyramidLimit ) {
-		pyramidLimit->SetEpsilon( e );
+		pyramidLimit->SetEpsilon( epsilon );
 	}
 }
 
