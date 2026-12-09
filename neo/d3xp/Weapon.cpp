@@ -668,9 +668,9 @@ void idWeapon::Restore( idRestoreGame *savefile ) {
 		WeaponLight_t newLight;
 		memset(&newLight, 0, sizeof(newLight));
 		
-		idStr name;
-		savefile->ReadString( name );
-		strcpy( newLight.name, name.c_str() );
+		idStr newName;
+		savefile->ReadString( newName );
+		strcpy( newLight.name, newName.c_str() );
 
 		savefile->ReadBool( newLight.active );
 		savefile->ReadInt( newLight.startTime );
@@ -1229,17 +1229,17 @@ void idWeapon::GetWeaponDef( const char *objectname, int ammoinclip ) {
 			WeaponParticle_t newParticle;
 			memset( &newParticle, 0, sizeof( newParticle ) );
 
-			idStr name = pkv->GetValue();
+			idStr newName = pkv->GetValue();
 
-			strcpy(newParticle.name, name.c_str());
+			strcpy(newParticle.name, newName.c_str());
 
-			idStr jointName = weaponDef->dict.GetString(va("%s_joint", name.c_str()));
+			idStr jointName = weaponDef->dict.GetString(va("%s_joint", newName.c_str()));
 			newParticle.joint = animator.GetJointHandle(jointName.c_str());
-			newParticle.smoke = weaponDef->dict.GetBool(va("%s_smoke", name.c_str()));
+			newParticle.smoke = weaponDef->dict.GetBool(va("%s_smoke", newName.c_str()));
 			newParticle.active = false;
 			newParticle.startTime = 0;
 
-			idStr particle = weaponDef->dict.GetString(va("%s_particle", name.c_str()));
+			idStr particle = weaponDef->dict.GetString(va("%s_particle", newName.c_str()));
 			strcpy(newParticle.particlename, particle.c_str());
 
 			if(newParticle.smoke) {
@@ -1252,16 +1252,16 @@ void idWeapon::GetWeaponDef( const char *objectname, int ammoinclip ) {
 				args.Set("model", particle.c_str());
 				args.SetBool("start_off", true);
 
-				idEntity* ent;
-				gameLocal.SpawnEntityDef(args, &ent, false);
-				newParticle.emitter = (idFuncEmitter*)ent;
+				idEntity* newEmitter;
+				gameLocal.SpawnEntityDef(args, &newEmitter, false);
+				newParticle.emitter = (idFuncEmitter*)newEmitter;
 
 				if ( newParticle.emitter != NULL ) {
 					newParticle.emitter->BecomeActive(TH_THINK);
 				}
 			}
 
-			weaponParticles.Set(name.c_str(), newParticle);
+			weaponParticles.Set(newName.c_str(), newParticle);
 
 			pkv = weaponDef->dict.MatchPrefix( "weapon_particle", pkv );
 		}
@@ -1275,23 +1275,23 @@ void idWeapon::GetWeaponDef( const char *objectname, int ammoinclip ) {
 			newLight.active = false;
 			newLight.startTime = 0;
 
-			idStr name = lkv->GetValue();
-			strcpy(newLight.name, name.c_str());
+			idStr newName = lkv->GetValue();
+			strcpy(newLight.name, newName.c_str());
 
-			idStr jointName = weaponDef->dict.GetString(va("%s_joint", name.c_str()));
+			idStr jointName = weaponDef->dict.GetString(va("%s_joint", newName.c_str()));
 			newLight.joint = animator.GetJointHandle(jointName.c_str());
 
-			idStr shader = weaponDef->dict.GetString(va("%s_shader", name.c_str()));
-			newLight.light.shader = declManager->FindMaterial( shader, false );
+			idStr newLightShader = weaponDef->dict.GetString(va("%s_shader", newName.c_str()));
+			newLight.light.shader = declManager->FindMaterial( newLightShader, false );
 
-			float radius = weaponDef->dict.GetFloat(va("%s_radius", name.c_str()));
+			float radius = weaponDef->dict.GetFloat(va("%s_radius", newName.c_str()));
 			newLight.light.lightRadius[0] = newLight.light.lightRadius[1] = newLight.light.lightRadius[2] = radius;
 			newLight.light.pointLight = true;
 			newLight.light.noShadows = true;
 
 			newLight.light.allowLightInViewID = owner->entityNumber+1;
 
-			weaponLights.Set(name.c_str(), newLight);
+			weaponLights.Set(newName.c_str(), newLight);
 
 			lkv = weaponDef->dict.MatchPrefix( "weapon_light", lkv );
 		}
@@ -1431,10 +1431,10 @@ void idWeapon::UpdateFlashPosition() {
 	// if the desired point is inside or very close to a wall, back it up until it is clear
 	idVec3	start = muzzleFlash.origin - playerViewAxis[0] * 16;
 	idVec3	end = muzzleFlash.origin + playerViewAxis[0] * 8;
-	trace_t	tr;
-	gameLocal.clip.TracePoint( tr, start, end, MASK_SHOT_RENDERMODEL, owner );
+	trace_t	newTrace;
+	gameLocal.clip.TracePoint( newTrace, start, end, MASK_SHOT_RENDERMODEL, owner );
 	// be at least 8 units away from a solid
-	muzzleFlash.origin = tr.endpos - playerViewAxis[0] * 8;
+	muzzleFlash.origin = newTrace.endpos - playerViewAxis[0] * 8;
 
 	muzzleFlash.noShadows = !g_weaponShadows.GetBool();
 
@@ -1615,8 +1615,8 @@ bool idWeapon::GetGlobalJointTransform( bool viewModel, const jointHandle_t join
 idWeapon::SetPushVelocity
 ================
 */
-void idWeapon::SetPushVelocity( const idVec3 &pushVelocity ) {
-	this->pushVelocity = pushVelocity;
+void idWeapon::SetPushVelocity( const idVec3 &newPushVelocity ) {
+	this->pushVelocity = newPushVelocity;
 }
 
 
@@ -2217,42 +2217,42 @@ idWeapon::AlertMonsters
 ================
 */
 void idWeapon::AlertMonsters() {
-	trace_t	tr;
+	trace_t	newTrace;
 	idEntity *ent;
 	idVec3 end = muzzleFlash.origin + muzzleFlash.axis * muzzleFlash.target;
 
-	gameLocal.clip.TracePoint( tr, muzzleFlash.origin, end, CONTENTS_OPAQUE | MASK_SHOT_RENDERMODEL | CONTENTS_FLASHLIGHT_TRIGGER, owner );
+	gameLocal.clip.TracePoint( newTrace, muzzleFlash.origin, end, CONTENTS_OPAQUE | MASK_SHOT_RENDERMODEL | CONTENTS_FLASHLIGHT_TRIGGER, owner );
 	if ( g_debugWeapon.GetBool() ) {
 		gameRenderWorld->DebugLine( colorYellow, muzzleFlash.origin, end, 0 );
-		gameRenderWorld->DebugArrow( colorGreen, muzzleFlash.origin, tr.endpos, 2, 0 );
+		gameRenderWorld->DebugArrow( colorGreen, muzzleFlash.origin, newTrace.endpos, 2, 0 );
 	}
 
-	if ( tr.fraction < 1.0f ) {
-		ent = gameLocal.GetTraceEntity( tr );
+	if ( newTrace.fraction < 1.0f ) {
+		ent = gameLocal.GetTraceEntity( newTrace );
 		if ( ent->IsType( idAI::Type ) ) {
 			static_cast<idAI *>( ent )->TouchedByFlashlight( owner );
 		} else if ( ent->IsType( idTrigger::Type ) ) {
 			ent->Signal( SIG_TOUCH );
-			ent->ProcessEvent( &EV_Touch, owner, &tr );
+			ent->ProcessEvent( &EV_Touch, owner, &newTrace );
 		}
 	}
 
 	// jitter the trace to try to catch cases where a trace down the center doesn't hit the monster
 	end += muzzleFlash.axis * muzzleFlash.right * idMath::Sin16( MS2SEC( gameLocal.time ) * 31.34f );
 	end += muzzleFlash.axis * muzzleFlash.up * idMath::Sin16( MS2SEC( gameLocal.time ) * 12.17f );
-	gameLocal.clip.TracePoint( tr, muzzleFlash.origin, end, CONTENTS_OPAQUE | MASK_SHOT_RENDERMODEL | CONTENTS_FLASHLIGHT_TRIGGER, owner );
+	gameLocal.clip.TracePoint( newTrace, muzzleFlash.origin, end, CONTENTS_OPAQUE | MASK_SHOT_RENDERMODEL | CONTENTS_FLASHLIGHT_TRIGGER, owner );
 	if ( g_debugWeapon.GetBool() ) {
 		gameRenderWorld->DebugLine( colorYellow, muzzleFlash.origin, end, 0 );
-		gameRenderWorld->DebugArrow( colorGreen, muzzleFlash.origin, tr.endpos, 2, 0 );
+		gameRenderWorld->DebugArrow( colorGreen, muzzleFlash.origin, newTrace.endpos, 2, 0 );
 	}
 
-	if ( tr.fraction < 1.0f ) {
-		ent = gameLocal.GetTraceEntity( tr );
+	if ( newTrace.fraction < 1.0f ) {
+		ent = gameLocal.GetTraceEntity( newTrace );
 		if ( ent->IsType( idAI::Type ) ) {
 			static_cast<idAI *>( ent )->TouchedByFlashlight( owner );
 		} else if ( ent->IsType( idTrigger::Type ) ) {
 			ent->Signal( SIG_TOUCH );
-			ent->ProcessEvent( &EV_Touch, owner, &tr );
+			ent->ProcessEvent( &EV_Touch, owner, &newTrace );
 		}
 	}
 }
@@ -3525,7 +3525,7 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 	float			ang;
 	float			spin;
 	float			distance;
-	trace_t			tr;
+	trace_t			newTrace;
 	idVec3			start;
 	idVec3			muzzle_pos;
 	idBounds		ownerBounds, projBounds;
@@ -3669,8 +3669,8 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 				} else {
 					start = ownerBounds.GetCenter();
 				}
-				gameLocal.clip.Translation( tr, start, muzzle_pos, proj->GetPhysics()->GetClipModel(), proj->GetPhysics()->GetClipModel()->GetAxis(), MASK_SHOT_RENDERMODEL, owner );
-				muzzle_pos = tr.endpos;
+				gameLocal.clip.Translation( newTrace, start, muzzle_pos, proj->GetPhysics()->GetClipModel(), proj->GetPhysics()->GetClipModel()->GetAxis(), MASK_SHOT_RENDERMODEL, owner );
+				muzzle_pos = newTrace.endpos;
 			}
 
 			// If this is the server simulating a remote client, the client has spawned the projectile in the past.
@@ -3727,7 +3727,7 @@ void idWeapon::Event_LaunchProjectilesEllipse( int num_projectiles, float spread
 	float			anga, angb;
 	float			spin;
 	float			distance;
-	trace_t			tr;
+	trace_t			newTrace;
 	idVec3			start;
 	idVec3			muzzle_pos;
 	idBounds		ownerBounds, projBounds;
@@ -3830,8 +3830,8 @@ void idWeapon::Event_LaunchProjectilesEllipse( int num_projectiles, float spread
 				else {
 					start = ownerBounds.GetCenter();
 				}
-				gameLocal.clip.Translation( tr, start, muzzle_pos, proj->GetPhysics()->GetClipModel(), proj->GetPhysics()->GetClipModel()->GetAxis(), MASK_SHOT_RENDERMODEL, owner );
-				muzzle_pos = tr.endpos;
+				gameLocal.clip.Translation( newTrace, start, muzzle_pos, proj->GetPhysics()->GetClipModel(), proj->GetPhysics()->GetClipModel()->GetAxis(), MASK_SHOT_RENDERMODEL, owner );
+				muzzle_pos = newTrace.endpos;
 			}
 
 			proj->Launch( muzzle_pos, dir, pushVelocity, fuseOffset, power );
