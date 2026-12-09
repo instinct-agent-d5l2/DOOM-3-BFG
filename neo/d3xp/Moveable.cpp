@@ -1169,17 +1169,17 @@ void idExplodingBarrel::Killed( idEntity *inflictor, idEntity *attacker, int dam
 		const idDict *debris_args = gameLocal.FindEntityDefDict( kv->GetValue(), false );
 		if ( debris_args ) {
 			idEntity *ent;
-			idVec3 dir;
+			idVec3 debrisDir;
 			idDebris *debris;
 			//if ( first ) {
-				dir = physicsObj.GetAxis()[1];
+				debrisDir = physicsObj.GetAxis()[1];
 			//	first = false;
 			//} else {
-				dir.x += gameLocal.random.CRandomFloat() * 4.0f;
-				dir.y += gameLocal.random.CRandomFloat() * 4.0f;
+				debrisDir.x += gameLocal.random.CRandomFloat() * 4.0f;
+				debrisDir.y += gameLocal.random.CRandomFloat() * 4.0f;
 				//dir.z = gameLocal.random.RandomFloat() * 8.0f;
 			//}
-			dir.Normalize();
+			debrisDir.Normalize();
 
 			gameLocal.SpawnEntityDef( *debris_args, &ent, false );
 			if ( ent == NULL|| !ent->IsType( idDebris::Type ) ) {
@@ -1188,7 +1188,7 @@ void idExplodingBarrel::Killed( idEntity *inflictor, idEntity *attacker, int dam
 			}
 
 			debris = static_cast<idDebris *>(ent);
-			debris->Create( this, physicsObj.GetOrigin(), dir.ToMat3() );
+			debris->Create( this, physicsObj.GetOrigin(), debrisDir.ToMat3() );
 			debris->Launch();
 			debris->GetRenderEntity()->shaderParms[ SHADERPARM_TIME_OF_DEATH ] = ( gameLocal.time + 1500 ) * 0.001f;
 			debris->UpdateVisuals();
@@ -1224,7 +1224,7 @@ void idExplodingBarrel::Killed( idEntity *inflictor, idEntity *attacker, int dam
 idExplodingBarrel::Damage
 ================
 */
-void idExplodingBarrel::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &dir, 
+void idExplodingBarrel::Damage( idEntity *inflictor, idEntity *damageAttacker, const idVec3 &dir, 
 					  const char *damageDefName, const float damageScale, const int location ) {
 
 	const idDict *damageDef = gameLocal.FindEntityDefDict( damageDefName );
@@ -1235,7 +1235,7 @@ void idExplodingBarrel::Damage( idEntity *inflictor, idEntity *attacker, const i
 	if ( damageDef->FindKey( "radius" ) && GetPhysics()->GetContents() != 0 && GetBindMaster() == NULL ) {
 		PostEventMS( &EV_Explode, 400 );
 	} else {
-		idEntity::Damage( inflictor, attacker, dir, damageDefName, damageScale, location );
+		idEntity::Damage( inflictor, damageAttacker, dir, damageDefName, damageScale, location );
 	}
 }
 
@@ -1339,7 +1339,7 @@ void idExplodingBarrel::ReadFromSnapshot( const idBitMsg &msg ) {
 idExplodingBarrel::ClientReceiveEvent
 ================
 */
-bool idExplodingBarrel::ClientReceiveEvent( int event, int time, const idBitMsg &msg ) {
+bool idExplodingBarrel::ClientReceiveEvent( int event, int eventTime, const idBitMsg &msg ) {
 
 	switch( event ) {
 		case EVENT_EXPLODE: {
@@ -1349,7 +1349,7 @@ bool idExplodingBarrel::ClientReceiveEvent( int event, int time, const idBitMsg 
 			return true;
 		}
 		default: {
-			return idBarrel::ClientReceiveEvent( event, time, msg );
+			return idBarrel::ClientReceiveEvent( event, eventTime, msg );
 		}
 	}
 }
