@@ -2193,7 +2193,7 @@ calls Damage()
 */
 idCVar actor_noDamage(		"actor_noDamage",			"0",		CVAR_BOOL, "actors don't take damage -- for testing" );
 void idActor::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &dir, 
-					  const char *damageDefName, const float damageScale, const int location ) {
+					  const char *damageDefName, const float damageScaleArg, const int location ) {
 	if ( !fl.takedamage || actor_noDamage.GetBool() ) {
 		return;
 	}
@@ -2233,7 +2233,7 @@ void idActor::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &dir
 		return;
 	}
 
-	int	damage = damageDef->GetInt( "damage" ) * damageScale;
+	int	damage = damageDef->GetInt( "damage" ) * damageScaleArg;
 	damage = GetDamageForLocation( damage, location );
 
 	// inform the attacker that they hit someone
@@ -3146,10 +3146,10 @@ idActor::Event_GetAnimState
 ===============
 */
 void idActor::Event_GetAnimState( int channel ) {
-	const char *state;
+	const char *actorStateArg;
 
-	state = GetAnimState( channel );
-	idThread::ReturnString( state );
+	actorStateArg = GetAnimState( channel );
+	idThread::ReturnString( actorStateArg );
 }
 
 /*
@@ -3377,8 +3377,8 @@ void idActor::Event_StopSound( int channel, int netSync ) {
 idActor::Event_SetNextState
 =====================
 */
-void idActor::Event_SetNextState( const char *name ) {
-	idealState = GetScriptFunction( name );
+void idActor::Event_SetNextState( const char *animNameArg ) {
+	idealState = GetScriptFunction( animNameArg );
 	if ( idealState == state ) {
 		state = NULL;
 	}
@@ -3389,8 +3389,8 @@ void idActor::Event_SetNextState( const char *name ) {
 idActor::Event_SetState
 =====================
 */
-void idActor::Event_SetState( const char *name ) {
-	idealState = GetScriptFunction( name );
+void idActor::Event_SetState( const char *animNameArg ) {
+	idealState = GetScriptFunction( animNameArg );
 	if ( idealState == state ) {
 		state = NULL;
 	}
@@ -3461,8 +3461,8 @@ void idActor::Event_SetDamageCap( float _damageCap ) {
 	damageCap = _damageCap;
 }
 
-void idActor::Event_SetWaitState( const char* waitState) {
-	SetWaitState(waitState);
+void idActor::Event_SetWaitState( const char* actorWaitStateArg) {
+	SetWaitState(actorWaitStateArg);
 }
 
 void idActor::Event_GetWaitState() {
