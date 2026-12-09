@@ -1426,19 +1426,19 @@ bool idGameSSDWindow::ParseInternalVar(const char *_name, idTokenParser *src) {
 		for(int i = 0; i < levelCount; i++) {
 			SSDLevelData_t newLevel;
 			memset(&newLevel, 0, sizeof(SSDLevelData_t));
-			levelDataString.Append(newLevel);
+			levelData.Append(newLevel);
 
 			SSDAsteroidData_t newAsteroid;
 			memset(&newAsteroid, 0, sizeof(SSDAsteroidData_t));
-			asteroidDataString.Append(newAsteroid);
+			asteroidData.Append(newAsteroid);
 
 			SSDAstronautData_t newAstronaut;
 			memset(&newAstronaut, 0, sizeof(SSDAstronautData_t));
-			astronautDataString.Append(newAstronaut);
+			astronautData.Append(newAstronaut);
 
 			SSDPowerupData_t newPowerup;
 			memset(&newPowerup, 0, sizeof(SSDPowerupData_t));
-			powerupDataString.Append(newPowerup);
+			powerupData.Append(newPowerup);
 
 
 		}
@@ -1449,7 +1449,7 @@ bool idGameSSDWindow::ParseInternalVar(const char *_name, idTokenParser *src) {
 		for(int i = 0; i < weaponCount; i++) {
 			SSDWeaponData_t newWeapon;
 			memset(&newWeapon, 0, sizeof(SSDWeaponData_t));
-			weaponDataString.Append(newWeapon);
+			weaponData.Append(newWeapon);
 		}
 		return true;
 	}
