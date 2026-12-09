@@ -30,6 +30,18 @@ If you have questions concerning this license or the applicable additional terms
 #include "../snd_local.h"
 #include "../../../doomclassic/doom/i_sound.h"
 
+#include <mmdeviceapi.h>
+#include <audioclient.h>
+#include <functiondiscoverykeys_devpkey.h>
+#include <propsys.h>
+#include <wrl/client.h>
+#include <string>
+#include <vector>
+
+#pragma comment( lib, "xaudio2.lib" )
+#pragma comment( lib, "ole32.lib" )
+#pragma comment( lib, "propsys.lib" )
+
 idCVar s_showLevelMeter( "s_showLevelMeter", "0", CVAR_BOOL|CVAR_ARCHIVE, "Show VU meter" );
 idCVar s_meterTopTime( "s_meterTopTime", "1000", CVAR_INTEGER|CVAR_ARCHIVE, "How long (in milliseconds) peaks are displayed on the VU meter" );
 idCVar s_meterPosition( "s_meterPosition", "100 100 20 200", CVAR_ARCHIVE, "VU meter location (x y w h)" );
@@ -60,104 +72,325 @@ idSoundHardware_XAudio2::idSoundHardware_XAudio2() {
 	lastResetTime = 0;
 }
 
-void listDevices_f( const idCmdArgs & args ) {
+struct XA2_AudioEndpoint {
+	std::wstring	id;
+	std::wstring	name;
+	UINT			channels;
+	DWORD			channelMask;
+	bool			isDefaultConsole;
+	bool			isDefaultMultimedia;
+	bool			isDefaultCommunications;
+};
 
-	IXAudio2 * pXAudio2 = soundSystemLocal.hardware.GetIXAudio2();
+static bool XA2_GetDefaultEndpointId(
+	IMMDeviceEnumerator * enumerator,
+	ERole role,
+	std::wstring & endpointId ) {
 
-	if ( pXAudio2 == NULL ) {
-		idLib::Warning( "No xaudio object" );
-		return;
+	Microsoft::WRL::ComPtr< IMMDevice > endpoint;
+	HRESULT hr = enumerator->GetDefaultAudioEndpoint(
+		eRender, role, endpoint.GetAddressOf() );
+	if ( FAILED( hr ) ) {
+		return false;
 	}
 
-	UINT32 deviceCount = 0;
-	if ( pXAudio2->GetDeviceCount( &deviceCount ) != S_OK || deviceCount == 0 ) {
-		idLib::Warning( "No audio devices found" );
-		return;
+	LPWSTR rawId = NULL;
+	hr = endpoint->GetId( &rawId );
+	if ( FAILED( hr ) || rawId == NULL ) {
+		if ( rawId != NULL ) {
+			CoTaskMemFree( rawId );
+		}
+		return false;
 	}
 
-	for ( unsigned int i = 0; i < deviceCount; i++ ) {
-		XAUDIO2_DEVICE_DETAILS deviceDetails;
-		if ( pXAudio2->GetDeviceDetails( i, &deviceDetails ) != S_OK ) {
+	endpointId.assign( rawId );
+	CoTaskMemFree( rawId );
+	return true;
+}
+
+static HRESULT XA2_EnumerateAudioEndpoints(
+	std::vector< XA2_AudioEndpoint > & endpoints ) {
+
+	endpoints.clear();
+
+	Microsoft::WRL::ComPtr< IMMDeviceEnumerator > enumerator;
+	HRESULT hr = CoCreateInstance(
+		__uuidof( MMDeviceEnumerator ),
+		NULL,
+		CLSCTX_ALL,
+		__uuidof( IMMDeviceEnumerator ),
+		reinterpret_cast< void ** >( enumerator.GetAddressOf() ) );
+	if ( FAILED( hr ) ) {
+		return hr;
+	}
+
+	std::wstring defaultConsoleId;
+	std::wstring defaultMultimediaId;
+	std::wstring defaultCommunicationsId;
+
+	XA2_GetDefaultEndpointId(
+		enumerator.Get(), eConsole, defaultConsoleId );
+	XA2_GetDefaultEndpointId(
+		enumerator.Get(), eMultimedia, defaultMultimediaId );
+	XA2_GetDefaultEndpointId(
+		enumerator.Get(), eCommunications, defaultCommunicationsId );
+
+	Microsoft::WRL::ComPtr< IMMDeviceCollection > collection;
+	hr = enumerator->EnumAudioEndpoints(
+		eRender, DEVICE_STATE_ACTIVE, collection.GetAddressOf() );
+	if ( FAILED( hr ) ) {
+		return hr;
+	}
+
+	UINT count = 0;
+	hr = collection->GetCount( &count );
+	if ( FAILED( hr ) ) {
+		return hr;
+	}
+
+	for ( UINT i = 0; i < count; i++ ) {
+		Microsoft::WRL::ComPtr< IMMDevice > endpoint;
+		hr = collection->Item( i, endpoint.GetAddressOf() );
+		if ( FAILED( hr ) ) {
 			continue;
 		}
-		idStaticList< const char *, 5 > roles;
-		if ( deviceDetails.Role & DefaultConsoleDevice ) {
+
+		LPWSTR rawId = NULL;
+		hr = endpoint->GetId( &rawId );
+		if ( FAILED( hr ) || rawId == NULL ) {
+			if ( rawId != NULL ) {
+				CoTaskMemFree( rawId );
+			}
+			continue;
+		}
+
+		XA2_AudioEndpoint info;
+		info.id.assign( rawId );
+		CoTaskMemFree( rawId );
+
+		info.channels = 0;
+		info.channelMask = 0;
+		info.isDefaultConsole =
+			!defaultConsoleId.empty() && info.id == defaultConsoleId;
+		info.isDefaultMultimedia =
+			!defaultMultimediaId.empty() && info.id == defaultMultimediaId;
+		info.isDefaultCommunications =
+			!defaultCommunicationsId.empty() &&
+			info.id == defaultCommunicationsId;
+
+		// Read the user-visible endpoint name.
+		Microsoft::WRL::ComPtr< IPropertyStore > properties;
+		hr = endpoint->OpenPropertyStore(
+			STGM_READ, properties.GetAddressOf() );
+		if ( SUCCEEDED( hr ) ) {
+			PROPVARIANT nameValue;
+			PropVariantInit( &nameValue );
+
+			hr = properties->GetValue(
+				PKEY_Device_FriendlyName, &nameValue );
+			if ( SUCCEEDED( hr ) &&
+				 nameValue.vt == VT_LPWSTR &&
+				 nameValue.pwszVal != NULL ) {
+				info.name.assign( nameValue.pwszVal );
+			}
+
+			PropVariantClear( &nameValue );
+		}
+
+		if ( info.name.empty() ) {
+			info.name = L"(unnamed audio device)";
+		}
+
+		// Obtain the endpoint's shared-mode mix format. This provides
+		// the channel count and, for extensible formats, its speaker mask.
+		Microsoft::WRL::ComPtr< IAudioClient > audioClient;
+		hr = endpoint->Activate(
+			__uuidof( IAudioClient ),
+			CLSCTX_ALL,
+			NULL,
+			reinterpret_cast< void ** >( audioClient.GetAddressOf() ) );
+		if ( FAILED( hr ) ) {
+			continue;
+		}
+
+		WAVEFORMATEX * mixFormat = NULL;
+		hr = audioClient->GetMixFormat( &mixFormat );
+		if ( FAILED( hr ) || mixFormat == NULL ) {
+			if ( mixFormat != NULL ) {
+				CoTaskMemFree( mixFormat );
+			}
+			continue;
+		}
+
+		info.channels = mixFormat->nChannels;
+
+		if ( mixFormat->wFormatTag == WAVE_FORMAT_EXTENSIBLE &&
+			 mixFormat->cbSize >=
+			 sizeof( WAVEFORMATEXTENSIBLE ) - sizeof( WAVEFORMATEX ) ) {
+			const WAVEFORMATEXTENSIBLE * extensibleFormat =
+				reinterpret_cast< const WAVEFORMATEXTENSIBLE * >( mixFormat );
+			info.channelMask = extensibleFormat->dwChannelMask;
+		}
+
+		if ( info.channelMask == 0 ) {
+			if ( info.channels == 1 ) {
+				info.channelMask = SPEAKER_FRONT_CENTER;
+			} else if ( info.channels == 2 ) {
+				info.channelMask = SPEAKER_FRONT_LEFT | SPEAKER_FRONT_RIGHT;
+			}
+		}
+
+		CoTaskMemFree( mixFormat );
+
+		// An endpoint without a usable channel count cannot safely be
+		// used to initialize the Doom sound graph.
+		if ( info.channels == 0 ) {
+			continue;
+		}
+
+		endpoints.push_back( info );
+	}
+
+	return S_OK;
+}
+
+static std::string XA2_WideToACP( const std::wstring & value ) {
+	if ( value.empty() ) {
+		return "(unnamed audio device)";
+	}
+
+	const int required = WideCharToMultiByte(
+		CP_ACP, 0, value.c_str(), -1, NULL, 0, NULL, NULL );
+	if ( required <= 1 ) {
+		return "(unnamed audio device)";
+	}
+
+	std::string result( required, '\0' );
+	const int written = WideCharToMultiByte(
+		CP_ACP, 0, value.c_str(), -1, &result[0], required, NULL, NULL );
+	if ( written <= 1 ) {
+		return "(unnamed audio device)";
+	}
+
+	result.resize( written - 1 );
+	return result;
+}
+
+static void XA2_PrintAudioEndpoints(
+	const std::vector< XA2_AudioEndpoint > & endpoints ) {
+
+	for ( size_t i = 0; i < endpoints.size(); i++ ) {
+		const XA2_AudioEndpoint & device = endpoints[i];
+
+		idStaticList< const char *, 3 > roles;
+		if ( device.isDefaultConsole ) {
 			roles.Append( "Console Device" );
 		}
-		if ( deviceDetails.Role & DefaultMultimediaDevice ) {
+		if ( device.isDefaultMultimedia ) {
 			roles.Append( "Multimedia Device" );
 		}
-		if ( deviceDetails.Role & DefaultCommunicationsDevice ) {
+		if ( device.isDefaultCommunications ) {
 			roles.Append( "Communications Device" );
 		}
-		if ( deviceDetails.Role & DefaultGameDevice ) {
-			roles.Append( "Game Device" );
-		}
+
 		idStaticList< const char *, 11 > channelNames;
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_FRONT_LEFT ) {
+		if ( device.channelMask & SPEAKER_FRONT_LEFT ) {
 			channelNames.Append( "Front Left" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_FRONT_RIGHT ) {
+		if ( device.channelMask & SPEAKER_FRONT_RIGHT ) {
 			channelNames.Append( "Front Right" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_FRONT_CENTER ) {
+		if ( device.channelMask & SPEAKER_FRONT_CENTER ) {
 			channelNames.Append( "Front Center" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_LOW_FREQUENCY ) {
+		if ( device.channelMask & SPEAKER_LOW_FREQUENCY ) {
 			channelNames.Append( "Low Frequency" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_BACK_LEFT ) {
+		if ( device.channelMask & SPEAKER_BACK_LEFT ) {
 			channelNames.Append( "Back Left" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_BACK_RIGHT ) {
+		if ( device.channelMask & SPEAKER_BACK_RIGHT ) {
 			channelNames.Append( "Back Right" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_FRONT_LEFT_OF_CENTER ) {
+		if ( device.channelMask & SPEAKER_FRONT_LEFT_OF_CENTER ) {
 			channelNames.Append( "Front Left of Center" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_FRONT_RIGHT_OF_CENTER ) {
+		if ( device.channelMask & SPEAKER_FRONT_RIGHT_OF_CENTER ) {
 			channelNames.Append( "Front Right of Center" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_BACK_CENTER ) {
+		if ( device.channelMask & SPEAKER_BACK_CENTER ) {
 			channelNames.Append( "Back Center" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_SIDE_LEFT ) {
+		if ( device.channelMask & SPEAKER_SIDE_LEFT ) {
 			channelNames.Append( "Side Left" );
 		}
-		if ( deviceDetails.OutputFormat.dwChannelMask & SPEAKER_SIDE_RIGHT ) {
+		if ( device.channelMask & SPEAKER_SIDE_RIGHT ) {
 			channelNames.Append( "Side Right" );
 		}
-		char mbcsDisplayName[ 256 ];
-		wcstombs( mbcsDisplayName, deviceDetails.DisplayName, sizeof( mbcsDisplayName ) );
-		idLib::Printf( "%3d: %s\n", i, mbcsDisplayName );
-		idLib::Printf( "     %d channels, %d Hz\n", deviceDetails.OutputFormat.Format.nChannels, deviceDetails.OutputFormat.Format.nSamplesPerSec );
-		if ( channelNames.Num() != deviceDetails.OutputFormat.Format.nChannels ) {
-			idLib::Printf( S_COLOR_YELLOW "WARNING: " S_COLOR_RED "Mismatch between # of channels and channel mask\n" );
+
+		const std::string displayName = XA2_WideToACP( device.name );
+
+		idLib::Printf( "%3d: %s\n", (int)i, displayName.c_str() );
+		idLib::Printf( "     %d channels\n", (int)device.channels );
+
+		if ( channelNames.Num() != (int)device.channels ) {
+			idLib::Printf(
+				S_COLOR_YELLOW "WARNING: "
+				S_COLOR_RED "Mismatch between # of channels and channel mask\n" );
 		}
+
 		if ( channelNames.Num() == 1 ) {
 			idLib::Printf( "     %s\n", channelNames[0] );
 		} else if ( channelNames.Num() == 2 ) {
-			idLib::Printf( "     %s and %s\n", channelNames[0], channelNames[1] );
+			idLib::Printf(
+				"     %s and %s\n", channelNames[0], channelNames[1] );
 		} else if ( channelNames.Num() > 2 ) {
 			idLib::Printf( "     %s", channelNames[0] );
-			for ( int i = 1; i < channelNames.Num() - 1; i++ ) {
-				idLib::Printf( ", %s", channelNames[i] );
+			for ( int j = 1; j < channelNames.Num() - 1; j++ ) {
+				idLib::Printf( ", %s", channelNames[j] );
 			}
 			idLib::Printf( ", and %s\n", channelNames[channelNames.Num() - 1] );
 		}
+
 		if ( roles.Num() == 1 ) {
 			idLib::Printf( "     Default %s\n", roles[0] );
 		} else if ( roles.Num() == 2 ) {
-			idLib::Printf( "     Default %s and %s\n", roles[0], roles[1] );
+			idLib::Printf(
+				"     Default %s and %s\n", roles[0], roles[1] );
 		} else if ( roles.Num() > 2 ) {
 			idLib::Printf( "     Default %s", roles[0] );
-			for ( int i = 1; i < roles.Num() - 1; i++ ) {
-				idLib::Printf( ", %s", roles[i] );
+			for ( int j = 1; j < roles.Num() - 1; j++ ) {
+				idLib::Printf( ", %s", roles[j] );
 			}
 			idLib::Printf( ", and %s\n", roles[roles.Num() - 1] );
 		}
 	}
 }
+
+void listDevices_f( const idCmdArgs & args ) {
+	(void)args;
+
+	IXAudio2 * pXAudio2 = soundSystemLocal.hardware.GetIXAudio2();
+	if ( pXAudio2 == NULL ) {
+		idLib::Warning( "No xaudio object" );
+		return;
+	}
+
+	std::vector< XA2_AudioEndpoint > endpoints;
+	const HRESULT hr = XA2_EnumerateAudioEndpoints( endpoints );
+	if ( FAILED( hr ) ) {
+		idLib::Warning( "Failed to enumerate audio devices" );
+		return;
+	}
+
+	if ( endpoints.empty() ) {
+		idLib::Warning( "No audio devices found" );
+		return;
+	}
+
+	XA2_PrintAudioEndpoints( endpoints );
+}
+
 
 /*
 ========================
@@ -179,7 +412,7 @@ void idSoundHardware_XAudio2::Init() {
 		if ( xAudioCreateFlags & XAUDIO2_DEBUG_ENGINE ) {
 			// in case the debug engine isn't installed
 			xAudioCreateFlags &= ~XAUDIO2_DEBUG_ENGINE;
-			if ( FAILED( XAudio2Create( &pXAudio2, xAudioCreateFlags, xAudioProcessor ) ) ) {		
+			if ( FAILED( XAudio2Create( &pXAudio2, xAudioCreateFlags, xAudioProcessor ) ) ) {
 				idLib::FatalError( "Failed to create XAudio2 engine.  Try installing the latest DirectX." );
 				return;
 			}
@@ -188,6 +421,7 @@ void idSoundHardware_XAudio2::Init() {
 			return;
 		}
 	}
+
 #ifdef _DEBUG
 	XAUDIO2_DEBUG_CONFIGURATION debugConfiguration = { 0 };
 	debugConfiguration.TraceMask = XAUDIO2_LOG_WARNINGS;
@@ -195,68 +429,80 @@ void idSoundHardware_XAudio2::Init() {
 	pXAudio2->SetDebugConfiguration( &debugConfiguration );
 #endif
 
-	// Register the sound engine callback
+	// Register the sound engine callback.
 	pXAudio2->RegisterForCallbacks( &soundEngineCallback );
 	soundEngineCallback.hardware = this;
 
-	UINT32 deviceCount = 0;
-	if ( pXAudio2->GetDeviceCount( &deviceCount ) != S_OK || deviceCount == 0 ) {
+	// Enumerate active Windows render endpoints. XAudio2 2.9 uses
+	// endpoint IDs rather than the legacy numeric device indices.
+	std::vector< XA2_AudioEndpoint > endpoints;
+	HRESULT hr = XA2_EnumerateAudioEndpoints( endpoints );
+	if ( FAILED( hr ) || endpoints.empty() ) {
 		idLib::Warning( "No audio devices found" );
 		pXAudio2->Release();
 		pXAudio2 = NULL;
 		return;
 	}
 
-	idCmdArgs args;
-	listDevices_f( args );
+	XA2_PrintAudioEndpoints( endpoints );
 
+	// Preserve the s_device numeric index convention. An invalid or
+	// default (-1) value selects the default Console endpoint, falling
+	// back to the endpoint with the greatest channel count.
 	int preferredDevice = s_device.GetInteger();
-	if ( preferredDevice < 0 || preferredDevice >= (int)deviceCount ) {
-		int preferredChannels = 0;
-		for ( unsigned int i = 0; i < deviceCount; i++ ) {
-			XAUDIO2_DEVICE_DETAILS deviceDetails;
-			if ( pXAudio2->GetDeviceDetails( i, &deviceDetails ) != S_OK ) {
-				continue;
-			}
+	if ( preferredDevice < 0 || preferredDevice >= (int)endpoints.size() ) {
+		preferredDevice = -1;
 
-			if ( deviceDetails.Role & DefaultGameDevice ) {
-				// if we find a device the user marked as their preferred 'game' device, then always use that
-				preferredDevice = i;
-				preferredChannels = deviceDetails.OutputFormat.Format.nChannels;
+		for ( size_t i = 0; i < endpoints.size(); i++ ) {
+			if ( endpoints[i].isDefaultConsole ) {
+				preferredDevice = (int)i;
 				break;
 			}
+		}
 
-			if ( deviceDetails.OutputFormat.Format.nChannels > preferredChannels ) {
-				preferredDevice = i;
-				preferredChannels = deviceDetails.OutputFormat.Format.nChannels;
+		if ( preferredDevice < 0 ) {
+			int preferredChannels = -1;
+
+			for ( size_t i = 0; i < endpoints.size(); i++ ) {
+				if ( (int)endpoints[i].channels > preferredChannels ) {
+					preferredDevice = (int)i;
+					preferredChannels = (int)endpoints[i].channels;
+				}
 			}
 		}
 	}
 
-	idLib::Printf( "Using device %d\n", preferredDevice );
-
-	XAUDIO2_DEVICE_DETAILS deviceDetails;
-	if ( pXAudio2->GetDeviceDetails( preferredDevice, &deviceDetails ) != S_OK ) {
-		// One way this could happen is if a device is removed between the loop and this line of code
-		// Highly unlikely but possible
-		idLib::Warning( "Failed to get device details" );
+	if ( preferredDevice < 0 || preferredDevice >= (int)endpoints.size() ) {
+		idLib::Warning( "Failed to select audio device" );
 		pXAudio2->Release();
 		pXAudio2 = NULL;
 		return;
 	}
 
-	DWORD outputSampleRate = 44100; // Max( (DWORD)XAUDIO2FX_REVERB_MIN_FRAMERATE, Min( (DWORD)XAUDIO2FX_REVERB_MAX_FRAMERATE, deviceDetails.OutputFormat.Format.nSamplesPerSec ) );
+	const XA2_AudioEndpoint & selectedEndpoint = endpoints[preferredDevice];
 
-	if ( FAILED( pXAudio2->CreateMasteringVoice( &pMasterVoice, XAUDIO2_DEFAULT_CHANNELS, outputSampleRate, 0, preferredDevice, NULL ) ) ) {
+	idLib::Printf( "Using device %d\n", preferredDevice );
+
+	DWORD outputSampleRate = 44100;
+
+	if ( FAILED( pXAudio2->CreateMasteringVoice(
+			&pMasterVoice,
+			XAUDIO2_DEFAULT_CHANNELS,
+			outputSampleRate,
+			0,
+			selectedEndpoint.id.c_str(),
+			NULL,
+			AudioCategory_GameEffects ) ) ) {
 		idLib::Warning( "Failed to create master voice" );
 		pXAudio2->Release();
 		pXAudio2 = NULL;
 		return;
 	}
+
 	pMasterVoice->SetVolume( DBtoLinear( s_volume_dB.GetFloat() ) );
 
-	outputChannels = deviceDetails.OutputFormat.Format.nChannels;
-	channelMask = deviceDetails.OutputFormat.dwChannelMask;
+	outputChannels = (int)selectedEndpoint.channels;
+	channelMask = (int)selectedEndpoint.channelMask;
 
 	idSoundVoice::InitSurround( outputChannels, channelMask );
 
