@@ -1154,11 +1154,11 @@ void idMultiplayerGame::NewState( gameState_t news, idPlayer *player ) {
 		}
 		case COUNTDOWN: {
 			idBitMsg	outMsg;
-			byte		msgBuf[ 128 ];
+			byte		newMsgBuf[ 128 ];
 
 			warmupEndTime = gameLocal.serverTime + 1000*cvarSystem->GetCVarInteger( "g_countDown" );
 
-			outMsg.InitWrite( msgBuf, sizeof( msgBuf ) );
+			outMsg.InitWrite( newMsgBuf, sizeof( newMsgBuf ) );
 			outMsg.WriteLong( warmupEndTime );
 			session->GetActingGameStateLobbyBase().SendReliable( GAME_RELIABLE_MESSAGE_WARMUPTIME, outMsg, false );
 
@@ -1355,8 +1355,8 @@ void idMultiplayerGame::CycleTourneyPlayers( ) {
 	currentTourneyPlayer[ 1 ] = -1;
 	// if any, winner from last round will play again
 	if ( lastWinner != -1 ) {
-		idEntity *ent = gameLocal.entities[ lastWinner ];
-		if ( ent && ent->IsType( idPlayer::Type ) ) {
+		idEntity *newEnt = gameLocal.entities[ lastWinner ];
+		if ( newEnt && newEnt->IsType( idPlayer::Type ) ) {
 			currentTourneyPlayer[ 0 ] = lastWinner;		
 		}
 	}
@@ -1464,8 +1464,8 @@ void idMultiplayerGame::Run() {
 
 	idLobbyBase & lobby = session->GetActingGameStateLobbyBase();
 	for ( i = 0; i < gameLocal.numClients; i++ ) {
-		idPlayer * player = static_cast<idPlayer *>( gameLocal.entities[i] );
-		if ( player != NULL ) {
+		idPlayer *newPlayer = static_cast<idPlayer *>( gameLocal.entities[i] );
+		if ( newPlayer != NULL ) {
 			playerState[i].ping = lobby.GetLobbyUserQoS( gameLocal.lobbyUserIDs[i] );
 		}
 	}
@@ -1792,8 +1792,8 @@ void idMultiplayerGame::UpdateHud( idPlayer *player, idMenuHandler_HUD * hudMana
 						continue;
 					}
 
-					idPlayer * player = static_cast< idPlayer * >( ent );
-					hud->SetTeamScore( player->team, playerState[ player->entityNumber ].teamFragCount );
+					idPlayer *newPlayer = static_cast< idPlayer * >( ent );
+					hud->SetTeamScore( newPlayer->team, playerState[ newPlayer->entityNumber ].teamFragCount );
 				}
 			}
 		} 
@@ -1931,8 +1931,8 @@ void idMultiplayerGame::WriteToSnapshot( idBitMsg &msg ) const {
 
 	// This is a hack - I need a place to read the lobby ids before the player entities are
 	// read (SpawnPlayer requires a valid lobby id for the player).
-	for ( int i = 0; i < gameLocal.lobbyUserIDs.Num(); ++i ) {
-		gameLocal.lobbyUserIDs[i].WriteToMsg( msg );
+	for ( int newI = 0; newI < gameLocal.lobbyUserIDs.Num(); ++newI ) {
+		gameLocal.lobbyUserIDs[newI].WriteToMsg( msg );
 	}
 
 	msg.WriteByte( gameState );
@@ -1968,8 +1968,8 @@ void idMultiplayerGame::ReadFromSnapshot( const idBitMsg &msg ) {
 
 	// This is a hack - I need a place to read the lobby ids before the player entities are
 	// read (SpawnPlayer requires a valid lobby id for the player).
-	for ( int i = 0; i < gameLocal.lobbyUserIDs.Num(); ++i ) {
-		gameLocal.lobbyUserIDs[i].ReadFromMsg( msg );
+	for ( int newI = 0; newI < gameLocal.lobbyUserIDs.Num(); ++newI ) {
+		gameLocal.lobbyUserIDs[newI].ReadFromMsg( msg );
 	}
 
 	newState = (idMultiplayerGame::gameState_t)msg.ReadByte();
