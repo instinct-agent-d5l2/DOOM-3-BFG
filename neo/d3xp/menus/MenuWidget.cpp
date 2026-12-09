@@ -174,8 +174,8 @@ void idMenuWidget::ReceiveEvent( const idWidgetEvent & event ) {
 	// If hitting this then more than likely you have a self-referential chain.  If that's not
 	// the case, then you may need to increase the size of the focusChain list.
 	assert( focusRunawayCounter != 0 );
-	for ( int focusIndex = focusChain.Num() - 1; focusIndex >= 0; --focusIndex ) {
-		idMenuWidget * const focusedWidget = focusChain[ focusIndex ];
+	for ( int focusChainIndex = focusChain.Num() - 1; focusChainIndex >= 0; --focusChainIndex ) {
+		idMenuWidget * const focusedWidget = focusChain[ focusChainIndex ];
 
 		if ( focusedWidget->ExecuteEvent( event ) ) {
 			break;	// this widget has handled the event, so stop propagation
