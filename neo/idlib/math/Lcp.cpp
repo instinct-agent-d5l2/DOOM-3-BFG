@@ -1128,68 +1128,68 @@ static bool LDLT_Factor_SIMD( idMatX & mat, idVecX & invDiag, const int n ) {
 			float d2 = - rd[2] * v[2];
 			float d3 = - rd[3] * v[3];
 
-			int k = 4;
-			for ( ; k < i - 3; k += 4 ) {
-				a0 -= ra[k+0] * v[k+0];
-				a1 -= ra[k+1] * v[k+1];
-				a2 -= ra[k+2] * v[k+2];
-				a3 -= ra[k+3] * v[k+3];
+			int innerIndex = 4;
+			for ( ; innerIndex < i - 3; innerIndex += 4 ) {
+				a0 -= ra[innerIndex+0] * v[innerIndex+0];
+				a1 -= ra[innerIndex+1] * v[innerIndex+1];
+				a2 -= ra[innerIndex+2] * v[innerIndex+2];
+				a3 -= ra[innerIndex+3] * v[innerIndex+3];
 
-				b0 -= rb[k+0] * v[k+0];
-				b1 -= rb[k+1] * v[k+1];
-				b2 -= rb[k+2] * v[k+2];
-				b3 -= rb[k+3] * v[k+3];
+				b0 -= rb[innerIndex+0] * v[innerIndex+0];
+				b1 -= rb[innerIndex+1] * v[innerIndex+1];
+				b2 -= rb[innerIndex+2] * v[innerIndex+2];
+				b3 -= rb[innerIndex+3] * v[innerIndex+3];
 
-				c0 -= rc[k+0] * v[k+0];
-				c1 -= rc[k+1] * v[k+1];
-				c2 -= rc[k+2] * v[k+2];
-				c3 -= rc[k+3] * v[k+3];
+				c0 -= rc[innerIndex+0] * v[innerIndex+0];
+				c1 -= rc[innerIndex+1] * v[innerIndex+1];
+				c2 -= rc[innerIndex+2] * v[innerIndex+2];
+				c3 -= rc[innerIndex+3] * v[innerIndex+3];
 
-				d0 -= rd[k+0] * v[k+0];
-				d1 -= rd[k+1] * v[k+1];
-				d2 -= rd[k+2] * v[k+2];
-				d3 -= rd[k+3] * v[k+3];
+				d0 -= rd[innerIndex+0] * v[innerIndex+0];
+				d1 -= rd[innerIndex+1] * v[innerIndex+1];
+				d2 -= rd[innerIndex+2] * v[innerIndex+2];
+				d3 -= rd[innerIndex+3] * v[innerIndex+3];
 			}
 
-			float ra0 = ( i - k > 0 ) ? ra[k+0] : 0.0f;
-			float ra1 = ( i - k > 1 ) ? ra[k+1] : 0.0f;
-			float ra2 = ( i - k > 2 ) ? ra[k+2] : 0.0f;
-			float ra3 = ( i - k > 3 ) ? ra[k+3] : 0.0f;
+			float ra0 = ( i - innerIndex > 0 ) ? ra[innerIndex+0] : 0.0f;
+			float ra1 = ( i - innerIndex > 1 ) ? ra[innerIndex+1] : 0.0f;
+			float ra2 = ( i - innerIndex > 2 ) ? ra[innerIndex+2] : 0.0f;
+			float ra3 = ( i - innerIndex > 3 ) ? ra[innerIndex+3] : 0.0f;
 
-			float rb0 = ( i - k > 0 ) ? rb[k+0] : 0.0f;
-			float rb1 = ( i - k > 1 ) ? rb[k+1] : 0.0f;
-			float rb2 = ( i - k > 2 ) ? rb[k+2] : 0.0f;
-			float rb3 = ( i - k > 3 ) ? rb[k+3] : 0.0f;
+			float rb0 = ( i - innerIndex > 0 ) ? rb[innerIndex+0] : 0.0f;
+			float rb1 = ( i - innerIndex > 1 ) ? rb[innerIndex+1] : 0.0f;
+			float rb2 = ( i - innerIndex > 2 ) ? rb[innerIndex+2] : 0.0f;
+			float rb3 = ( i - innerIndex > 3 ) ? rb[innerIndex+3] : 0.0f;
 
-			float rc0 = ( i - k > 0 ) ? rc[k+0] : 0.0f;
-			float rc1 = ( i - k > 1 ) ? rc[k+1] : 0.0f;
-			float rc2 = ( i - k > 2 ) ? rc[k+2] : 0.0f;
-			float rc3 = ( i - k > 3 ) ? rc[k+3] : 0.0f;
+			float rc0 = ( i - innerIndex > 0 ) ? rc[innerIndex+0] : 0.0f;
+			float rc1 = ( i - innerIndex > 1 ) ? rc[innerIndex+1] : 0.0f;
+			float rc2 = ( i - innerIndex > 2 ) ? rc[innerIndex+2] : 0.0f;
+			float rc3 = ( i - innerIndex > 3 ) ? rc[innerIndex+3] : 0.0f;
 
-			float rd0 = ( i - k > 0 ) ? rd[k+0] : 0.0f;
-			float rd1 = ( i - k > 1 ) ? rd[k+1] : 0.0f;
-			float rd2 = ( i - k > 2 ) ? rd[k+2] : 0.0f;
-			float rd3 = ( i - k > 3 ) ? rd[k+3] : 0.0f;
+			float rd0 = ( i - innerIndex > 0 ) ? rd[innerIndex+0] : 0.0f;
+			float rd1 = ( i - innerIndex > 1 ) ? rd[innerIndex+1] : 0.0f;
+			float rd2 = ( i - innerIndex > 2 ) ? rd[innerIndex+2] : 0.0f;
+			float rd3 = ( i - innerIndex > 3 ) ? rd[innerIndex+3] : 0.0f;
 
-			a0 -= ra0 * v[k+0];
-			a1 -= ra1 * v[k+1];
-			a2 -= ra2 * v[k+2];
-			a3 -= ra3 * v[k+3];
+			a0 -= ra0 * v[innerIndex+0];
+			a1 -= ra1 * v[innerIndex+1];
+			a2 -= ra2 * v[innerIndex+2];
+			a3 -= ra3 * v[innerIndex+3];
 
-			b0 -= rb0 * v[k+0];
-			b1 -= rb1 * v[k+1];
-			b2 -= rb2 * v[k+2];
-			b3 -= rb3 * v[k+3];
+			b0 -= rb0 * v[innerIndex+0];
+			b1 -= rb1 * v[innerIndex+1];
+			b2 -= rb2 * v[innerIndex+2];
+			b3 -= rb3 * v[innerIndex+3];
 
-			c0 -= rc0 * v[k+0];
-			c1 -= rc1 * v[k+1];
-			c2 -= rc2 * v[k+2];
-			c3 -= rc3 * v[k+3];
+			c0 -= rc0 * v[innerIndex+0];
+			c1 -= rc1 * v[innerIndex+1];
+			c2 -= rc2 * v[innerIndex+2];
+			c3 -= rc3 * v[innerIndex+3];
 
-			d0 -= rd0 * v[k+0];
-			d1 -= rd1 * v[k+1];
-			d2 -= rd2 * v[k+2];
-			d3 -= rd3 * v[k+3];
+			d0 -= rd0 * v[innerIndex+0];
+			d1 -= rd1 * v[innerIndex+1];
+			d2 -= rd2 * v[innerIndex+2];
+			d3 -= rd3 * v[innerIndex+3];
 
 			ra[i] = ( a0 + a1 + a2 + a3 ) * d;
 			rb[i] = ( b0 + b1 + b2 + b3 ) * d;
