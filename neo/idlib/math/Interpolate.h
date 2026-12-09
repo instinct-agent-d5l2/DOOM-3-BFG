@@ -124,7 +124,7 @@ public:
 
 	void				Init( const int startTime, const int accelTime, const int decelTime, const int duration, const type &startValue, const type &endValue );
 	void				SetStartTime( int time ) { startTime = time; Invalidate(); }
-	void				SetStartValue( const type &startValue ) { this->startValue = startValue; Invalidate(); }
+	void				SetStartValue( const type &initialValue ) { this->startValue = initialValue; Invalidate(); }
 	void				SetEndValue( const type &endValue ) { this->endValue = endValue; Invalidate(); }
 
 	type				GetCurrentValue( int time ) const;
@@ -170,12 +170,12 @@ idInterpolateAccelDecelLinear::Init
 ====================
 */
 template< class type >
-ID_INLINE void idInterpolateAccelDecelLinear<type>::Init( const int startTime, const int accelTime, const int decelTime, const int duration, const type &startValue, const type &endValue ) {
-	this->startTime = startTime;
-	this->accelTime = accelTime;
-	this->decelTime = decelTime;
-	this->startValue = startValue;
-	this->endValue = endValue;
+ID_INLINE void idInterpolateAccelDecelLinear<type>::Init( const int interpolationStartTime, const int accelerationTime, const int decelerationTime, const int duration, const type &initialValue, const type &finalValue ) {
+	this->startTime = interpolationStartTime;
+	this->accelTime = accelerationTime;
+	this->decelTime = decelerationTime;
+	this->startValue = initialValue;
+	this->endValue = finalValue;
 
 	if ( duration <= 0 ) {
 		return;
@@ -186,14 +186,14 @@ ID_INLINE void idInterpolateAccelDecelLinear<type>::Init( const int startTime, c
 		this->decelTime = duration - this->accelTime;
 	}
 	this->linearTime = duration - this->accelTime - this->decelTime;
-	const type speed = ( endValue - startValue ) * ( 1000.0f / ( (float) this->linearTime + ( this->accelTime + this->decelTime ) * 0.5f ) );
+	const type speed = ( finalValue - initialValue ) * ( 1000.0f / ( (float) this->linearTime + ( this->accelTime + this->decelTime ) * 0.5f ) );
 
 	if ( this->accelTime ) {
-		extrapolate.Init( startTime, this->accelTime, startValue, ( startValue - startValue ), speed, EXTRAPOLATION_ACCELLINEAR ); //-V501
+		extrapolate.Init( interpolationStartTime, this->accelTime, initialValue, ( initialValue - initialValue ), speed, EXTRAPOLATION_ACCELLINEAR ); //-V501
 	} else if ( this->linearTime ) {
-		extrapolate.Init( startTime, this->linearTime, startValue, ( startValue - startValue ), speed, EXTRAPOLATION_LINEAR ); //-V501
+		extrapolate.Init( interpolationStartTime, this->linearTime, initialValue, ( initialValue - initialValue ), speed, EXTRAPOLATION_LINEAR ); //-V501
 	} else {
-		extrapolate.Init( startTime, this->decelTime, startValue, ( startValue - startValue ), speed, EXTRAPOLATION_DECELLINEAR ); //-V501
+		extrapolate.Init( interpolationStartTime, this->decelTime, initialValue, ( initialValue - initialValue ), speed, EXTRAPOLATION_DECELLINEAR ); //-V501
 	}
 }
 
