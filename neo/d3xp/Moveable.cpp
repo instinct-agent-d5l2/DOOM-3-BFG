@@ -346,7 +346,7 @@ bool idMoveable::Collide( const trace_t &collision, const idVec3 &velocity ) {
 idMoveable::Killed
 ============
 */
-void idMoveable::Killed( idEntity *inflictor, idEntity *attacker, int damage, const idVec3 &dir, int location ) {
+void idMoveable::Killed( idEntity *inflictor, idEntity *unusedAttacker, int unusedDamage, const idVec3 &dir, int location ) {
 	if ( unbindOnDeath ) {
 		Unbind();
 	}
@@ -1028,15 +1028,15 @@ void idExplodingBarrel::StopBurning() {
 idExplodingBarrel::AddParticles
 ================
 */
-void idExplodingBarrel::AddParticles( const char *name, bool burn ) {
-	if ( name && *name ) {
+void idExplodingBarrel::AddParticles( const char *particleName, bool burn ) {
+	if ( particleName && *particleName ) {
 		int explicitTimeGroup = timeGroup;
 		SetTimeState explicitTS( explicitTimeGroup );
 		if ( particleModelDefHandle >= 0 ){
 			gameRenderWorld->FreeEntityDef( particleModelDefHandle );
 		}
 		memset( &particleRenderEntity, 0, sizeof ( particleRenderEntity ) );
-		idRenderModel* modelDef = renderModelManager->FindModel( name );
+		idRenderModel* modelDef = renderModelManager->FindModel( particleName );
 		if ( modelDef ) {
 			particleRenderEntity.origin = physicsObj.GetAbsBounds().GetCenter();
 			particleRenderEntity.axis = mat3_identity;
@@ -1063,7 +1063,7 @@ void idExplodingBarrel::AddParticles( const char *name, bool burn ) {
 idExplodingBarrel::AddLight
 ================
 */
-void idExplodingBarrel::AddLight( const char *name, bool burn ) {
+void idExplodingBarrel::AddLight( const char *lightMaterialName, bool burn ) {
 	if ( lightDefHandle >= 0 ){
 		gameRenderWorld->FreeLightDef( lightDefHandle );
 	}
@@ -1074,7 +1074,7 @@ void idExplodingBarrel::AddLight( const char *name, bool burn ) {
 	light.origin = physicsObj.GetOrigin();
 	light.origin.z += 128;
 	light.pointLight = true;
-	light.shader = declManager->FindMaterial( name );
+	light.shader = declManager->FindMaterial( lightMaterialName );
 	light.shaderParms[ SHADERPARM_RED ] = 2.0f;
 	light.shaderParms[ SHADERPARM_GREEN ] = 2.0f;
 	light.shaderParms[ SHADERPARM_BLUE ] = 2.0f;
@@ -1121,7 +1121,7 @@ void idExplodingBarrel::ExplodingEffects() {
 idExplodingBarrel::Killed
 ================
 */
-void idExplodingBarrel::Killed( idEntity *inflictor, idEntity *attacker, int damage, const idVec3 &dir, int location ) {
+void idExplodingBarrel::Killed( idEntity *inflictor, idEntity *damageAttacker, int unusedDamage, const idVec3 &dir, int location ) {
 
 	if ( IsHidden() || state == EXPLODING || state == BURNING ) {
 		return;
@@ -1157,7 +1157,7 @@ void idExplodingBarrel::Killed( idEntity *inflictor, idEntity *attacker, int dam
 
 	const char *splash = spawnArgs.GetString( "def_splash_damage", "damage_explosion" );
 	if ( splash != NULL && *splash != NULL ) {
-		gameLocal.RadiusDamage( GetPhysics()->GetOrigin(), this, attacker, this, this, splash );
+		gameLocal.RadiusDamage( GetPhysics()->GetOrigin(), this, damageAttacker, this, this, splash );
 	}
 
 	ExplodingEffects( );
