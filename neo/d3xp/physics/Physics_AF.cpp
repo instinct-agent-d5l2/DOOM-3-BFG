@@ -1094,12 +1094,12 @@ void idAFConstraint_UniversalJoint::SetPyramidLimit( const idVec3 &pyramidAxis, 
 idAFConstraint_UniversalJoint::SetLimitEpsilon
 ================
 */
-void idAFConstraint_UniversalJoint::SetLimitEpsilon( const float e ) {
+void idAFConstraint_UniversalJoint::SetLimitEpsilon( const float epsilon ) {
 	if ( coneLimit ) {
-		coneLimit->SetEpsilon( e );
+		coneLimit->SetEpsilon( epsilon );
 	}
 	if ( pyramidLimit ) {
-		pyramidLimit->SetEpsilon( e );
+		pyramidLimit->SetEpsilon( epsilon );
 	}
 }
 
