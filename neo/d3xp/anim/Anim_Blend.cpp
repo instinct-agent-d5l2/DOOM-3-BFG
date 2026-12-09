@@ -933,11 +933,11 @@ void idAnim::CallFrameCommands( idEntity *ent, int from, int to ) const {
 					break;
 				}
 				case FC_START_EMITTER: {
-					int index = command.string->Find(" ");
-					if(index >= 0) {
-						idStr name = command.string->Left(index);
-						idStr particle = command.string->Right(command.string->Length() - index - 1);
-						ent->ProcessEvent( &AI_StartEmitter, name.c_str(), modelDef->GetJointName( command.index ), particle.c_str() );
+					int animIndex = command.string->Find(" ");
+					if(animIndex >= 0) {
+						idStr animNameArg = command.string->Left(animIndex);
+						idStr particle = command.string->Right(command.string->Length() - animIndex - 1);
+						ent->ProcessEvent( &AI_StartEmitter, animNameArg.c_str(), modelDef->GetJointName( command.index ), particle.c_str() );
 					}
 				}
 
@@ -1138,10 +1138,10 @@ idAnimBlend::Restore
 unarchives object from save game file
 =====================
 */
-void idAnimBlend::Restore( idRestoreGame *savefile, const idDeclModelDef *modelDef ) {
+void idAnimBlend::Restore( idRestoreGame *savefile, const idDeclModelDef *sourceModelDef ) {
 	int	i;
 
-	this->modelDef = modelDef;
+	this->modelDef = sourceModelDef;
 
 	savefile->ReadInt( starttime );
 	savefile->ReadInt( endtime );
@@ -1159,10 +1159,10 @@ void idAnimBlend::Restore( idRestoreGame *savefile, const idDeclModelDef *modelD
 	savefile->ReadShort( cycle );
 	savefile->ReadShort( frame );
 	savefile->ReadShort( animNum );
-	if ( !modelDef ) {
+	if ( !sourceModelDef ) {
 		animNum = 0;
-	} else if ( ( animNum < 0 ) || ( animNum > modelDef->NumAnims() ) ) {
-		gameLocal.Warning( "Anim number %d out of range for model '%s' during save game", animNum, modelDef->GetModelName() );
+	} else if ( ( animNum < 0 ) || ( animNum > sourceModelDef->NumAnims() ) ) {
+		gameLocal.Warning( "Anim number %d out of range for model '%s' during save game", animNum, sourceModelDef->GetModelName() );
 		animNum = 0;
 	}
 	savefile->ReadBool( allowMove );
@@ -1336,20 +1336,20 @@ bool idAnimBlend::SetSyncedAnimWeight( int num, float weight ) {
 idAnimBlend::SetFrame
 =====================
 */
-void idAnimBlend::SetFrame( const idDeclModelDef *modelDef, int _animNum, int _frame, int currentTime, int blendTime ) {
-	Reset( modelDef );
-	if ( !modelDef ) {
+void idAnimBlend::SetFrame( const idDeclModelDef *sourceModelDef, int _animNum, int _frame, int currentTime, int blendTime ) {
+	Reset( sourceModelDef );
+	if ( !sourceModelDef ) {
 		return;
 	}
 	
-	const idAnim *_anim = modelDef->GetAnim( _animNum );
+	const idAnim *_anim = sourceModelDef->GetAnim( _animNum );
 	if ( !_anim ) {
 		return;
 	}
 
 	const idMD5Anim *md5anim = _anim->MD5Anim( 0 );
-	if ( modelDef->Joints().Num() != md5anim->NumJoints() ) {
-		gameLocal.Warning( "Model '%s' has different # of joints than anim '%s'", modelDef->GetModelName(), md5anim->Name() );
+	if ( sourceModelDef->Joints().Num() != md5anim->NumJoints() ) {
+		gameLocal.Warning( "Model '%s' has different # of joints than anim '%s'", sourceModelDef->GetModelName(), md5anim->Name() );
 		return;
 	}
 	
@@ -1379,20 +1379,20 @@ void idAnimBlend::SetFrame( const idDeclModelDef *modelDef, int _animNum, int _f
 idAnimBlend::CycleAnim
 =====================
 */
-void idAnimBlend::CycleAnim( const idDeclModelDef *modelDef, int _animNum, int currentTime, int blendTime ) {
-	Reset( modelDef );
-	if ( !modelDef ) {
+void idAnimBlend::CycleAnim( const idDeclModelDef *sourceModelDef, int _animNum, int currentTime, int blendTime ) {
+	Reset( sourceModelDef );
+	if ( !sourceModelDef ) {
 		return;
 	}
 	
-	const idAnim *_anim = modelDef->GetAnim( _animNum );
+	const idAnim *_anim = sourceModelDef->GetAnim( _animNum );
 	if ( !_anim ) {
 		return;
 	}
 
 	const idMD5Anim *md5anim = _anim->MD5Anim( 0 );
-	if ( modelDef->Joints().Num() != md5anim->NumJoints() ) {
-		gameLocal.Warning( "Model '%s' has different # of joints than anim '%s'", modelDef->GetModelName(), md5anim->Name() );
+	if ( sourceModelDef->Joints().Num() != md5anim->NumJoints() ) {
+		gameLocal.Warning( "Model '%s' has different # of joints than anim '%s'", sourceModelDef->GetModelName(), md5anim->Name() );
 		return;
 	}
 
@@ -1419,20 +1419,20 @@ void idAnimBlend::CycleAnim( const idDeclModelDef *modelDef, int _animNum, int c
 idAnimBlend::PlayAnim
 =====================
 */
-void idAnimBlend::PlayAnim( const idDeclModelDef *modelDef, int _animNum, int currentTime, int blendTime ) {
-	Reset( modelDef );
-	if ( !modelDef ) {
+void idAnimBlend::PlayAnim( const idDeclModelDef *sourceModelDef, int _animNum, int currentTime, int blendTime ) {
+	Reset( sourceModelDef );
+	if ( !sourceModelDef ) {
 		return;
 	}
 	
-	const idAnim *_anim = modelDef->GetAnim( _animNum );
+	const idAnim *_anim = sourceModelDef->GetAnim( _animNum );
 	if ( !_anim ) {
 		return;
 	}
 
 	const idMD5Anim *md5anim = _anim->MD5Anim( 0 );
-	if ( modelDef->Joints().Num() != md5anim->NumJoints() ) {
-		gameLocal.Warning( "Model '%s' has different # of joints than anim '%s'", modelDef->GetModelName(), md5anim->Name() );
+	if ( sourceModelDef->Joints().Num() != md5anim->NumJoints() ) {
+		gameLocal.Warning( "Model '%s' has different # of joints than anim '%s'", sourceModelDef->GetModelName(), md5anim->Name() );
 		return;
 	}
 
@@ -3984,7 +3984,7 @@ idAnimator::FinishAFPose
 */
 void idAnimator::FinishAFPose( int animNum, const idBounds &bounds, const int time ) {
 	int					i, j;
-	int					numJoints;
+	int					jointCount;
 	int					parentNum;
 	int					jointMod;
 	int					jointNum;
@@ -3999,20 +3999,20 @@ void idAnimator::FinishAFPose( int animNum, const idBounds &bounds, const int ti
 		return;
 	}
 
-	numJoints = modelDef->Joints().Num();
-	if ( !numJoints ) {
+	jointCount = modelDef->Joints().Num();
+	if ( !jointCount ) {
 		return;
 	}
 
 	idRenderModel		*md5 = modelDef->ModelHandle();
 	const idMD5Anim		*md5anim = anim->MD5Anim( 0 );
 
-	if ( numJoints != md5anim->NumJoints() ) {
+	if ( jointCount != md5anim->NumJoints() ) {
 		gameLocal.Warning( "Model '%s' has different # of joints than anim '%s'", md5->Name(), md5anim->Name() );
 		return;
 	}
 
-	idJointQuat *jointFrame = ( idJointQuat * )_alloca16( numJoints * sizeof( *jointFrame ) );
+	idJointQuat *jointFrame = ( idJointQuat * )_alloca16( jointCount * sizeof( *jointFrame ) );
 	md5anim->GetSingleFrame( 0, jointFrame, modelDef->GetChannelJoints( ANIMCHANNEL_ALL ), modelDef->NumJointsOnChannel( ANIMCHANNEL_ALL ) );
 
 	if ( removeOriginOffset ) {
@@ -4023,25 +4023,25 @@ void idAnimator::FinishAFPose( int animNum, const idBounds &bounds, const int ti
 #endif
 	}
 
-	idJointMat *joints = ( idJointMat * )_alloca16( numJoints * sizeof( *joints ) );
+	idJointMat *jointList = ( idJointMat * )_alloca16( jointCount * sizeof( *jointList ) );
 
 	// convert the joint quaternions to joint matrices
-	SIMDProcessor->ConvertJointQuatsToJointMats( joints, jointFrame, numJoints );
+	SIMDProcessor->ConvertJointQuatsToJointMats( jointList, jointFrame, jointCount );
 
 	// first joint is always root of entire hierarchy
 	if ( AFPoseJoints.Num() && AFPoseJoints[0] == 0 ) {
 		switch( AFPoseJointMods[0].mod ) {
 			case AF_JOINTMOD_AXIS: {
-				joints[0].SetRotation( AFPoseJointMods[0].axis );
+				jointList[0].SetRotation( AFPoseJointMods[0].axis );
 				break;
 			}
 			case AF_JOINTMOD_ORIGIN: {
-				joints[0].SetTranslation( AFPoseJointMods[0].origin );
+				jointList[0].SetTranslation( AFPoseJointMods[0].origin );
 				break;
 			}
 			case AF_JOINTMOD_BOTH: {
-				joints[0].SetRotation( AFPoseJointMods[0].axis );
-				joints[0].SetTranslation( AFPoseJointMods[0].origin );
+				jointList[0].SetRotation( AFPoseJointMods[0].axis );
+				jointList[0].SetTranslation( AFPoseJointMods[0].origin );
 				break;
 			}
 		}
@@ -4058,42 +4058,42 @@ void idAnimator::FinishAFPose( int animNum, const idBounds &bounds, const int ti
 		jointMod = AFPoseJoints[j];
 
 		// transform any joints preceding the joint modifier
-		SIMDProcessor->TransformJoints( joints, jointParent, i, jointMod - 1 );
+		SIMDProcessor->TransformJoints( jointList, jointParent, i, jointMod - 1 );
 		i = jointMod;
 
 		parentNum = jointParent[i];
 
 		switch( AFPoseJointMods[jointMod].mod ) {
 			case AF_JOINTMOD_AXIS: {
-				joints[i].SetRotation( AFPoseJointMods[jointMod].axis );
-				joints[i].SetTranslation( joints[parentNum].ToVec3() + joints[i].ToVec3() * joints[parentNum].ToMat3() );
+				jointList[i].SetRotation( AFPoseJointMods[jointMod].axis );
+				jointList[i].SetTranslation( jointList[parentNum].ToVec3() + jointList[i].ToVec3() * jointList[parentNum].ToMat3() );
 				break;
 			}
 			case AF_JOINTMOD_ORIGIN: {
-				joints[i].SetRotation( joints[i].ToMat3() * joints[parentNum].ToMat3() );
-				joints[i].SetTranslation( AFPoseJointMods[jointMod].origin );
+				jointList[i].SetRotation( jointList[i].ToMat3() * jointList[parentNum].ToMat3() );
+				jointList[i].SetTranslation( AFPoseJointMods[jointMod].origin );
 				break;
 			}
 			case AF_JOINTMOD_BOTH: {
-				joints[i].SetRotation( AFPoseJointMods[jointMod].axis );
-				joints[i].SetTranslation( AFPoseJointMods[jointMod].origin );
+				jointList[i].SetRotation( AFPoseJointMods[jointMod].axis );
+				jointList[i].SetTranslation( AFPoseJointMods[jointMod].origin );
 				break;
 			}
 		}
 	}
 
 	// transform the rest of the hierarchy
-	SIMDProcessor->TransformJoints( joints, jointParent, i, numJoints - 1 );
+	SIMDProcessor->TransformJoints( jointList, jointParent, i, jointCount - 1 );
 
 	// untransform hierarchy
-	SIMDProcessor->UntransformJoints( joints, jointParent, 1, numJoints - 1 );
+	SIMDProcessor->UntransformJoints( jointList, jointParent, 1, jointCount - 1 );
 
 	// convert joint matrices back to joint quaternions
-	SIMDProcessor->ConvertJointMatsToJointQuats( AFPoseJointFrame.Ptr(), joints, numJoints );
+	SIMDProcessor->ConvertJointMatsToJointQuats( AFPoseJointFrame.Ptr(), jointList, jointCount );
 
 	// find all modified joints and their parents
-	bool *blendJoints = (bool *) _alloca16( numJoints * sizeof( bool ) );
-	memset( blendJoints, 0, numJoints * sizeof( bool ) );
+	bool *blendJoints = (bool *) _alloca16( jointCount * sizeof( bool ) );
+	memset( blendJoints, 0, jointCount * sizeof( bool ) );
 
 	// mark all modified joints and their parents
 	for( i = 0; i < AFPoseJoints.Num(); i++ ) {
@@ -4104,7 +4104,7 @@ void idAnimator::FinishAFPose( int animNum, const idBounds &bounds, const int ti
 
 	// lock all parents of modified joints
 	AFPoseJoints.SetNum( 0 );
-	for ( i = 0; i < numJoints; i++ ) {
+	for ( i = 0; i < jointCount; i++ ) {
 		if ( blendJoints[i] ) {
 			AFPoseJoints.Append( i );
 		}
@@ -4260,7 +4260,7 @@ idAnimator::CreateFrame
 */
 bool idAnimator::CreateFrame( int currentTime, bool force ) {
 	int					i, j;
-	int					numJoints;
+	int					jointCount;
 	int					parentNum;
 	bool				hasAnim;
 	bool				debugInfo;
@@ -4271,13 +4271,13 @@ bool idAnimator::CreateFrame( int currentTime, bool force ) {
 	const jointMod_t *	jointMod;
 	const idJointQuat *	defaultPose;
 
-	static idCVar		r_showSkel( "r_showSkel", "0", CVAR_RENDERER | CVAR_INTEGER, "", 0, 2, idCmdSystem::ArgCompletion_Integer<0,2> );
+	static idCVar		showSkeletonFlag( "r_showSkel", "0", CVAR_RENDERER | CVAR_INTEGER, "", 0, 2, idCmdSystem::ArgCompletion_Integer<0,2> );
 
 	if ( !modelDef || !modelDef->ModelHandle() ) {
 		return false;
 	}
 
-	if ( !force && !r_showSkel.GetInteger() ) {
+	if ( !force && !showSkeletonFlag.GetInteger() ) {
 		if ( lastTransformTime == currentTime ) {
 			return false;
 		}
@@ -4310,9 +4310,9 @@ bool idAnimator::CreateFrame( int currentTime, bool force ) {
 		return false;
 	}
 
-	numJoints = modelDef->Joints().Num();
-	idJointQuat *jointFrame = ( idJointQuat * )_alloca16( numJoints * sizeof( jointFrame[0] ) );
-	SIMDProcessor->Memcpy( jointFrame, defaultPose, numJoints * sizeof( jointFrame[0] ) );
+	jointCount = modelDef->Joints().Num();
+	idJointQuat *jointFrame = ( idJointQuat * )_alloca16( jointCount * sizeof( jointFrame[0] ) );
+	SIMDProcessor->Memcpy( jointFrame, defaultPose, jointCount * sizeof( jointFrame[0] ) );
 
 	hasAnim = false;
 
@@ -4320,7 +4320,7 @@ bool idAnimator::CreateFrame( int currentTime, bool force ) {
 	baseBlend = 0.0f;
 	blend = channels[ ANIMCHANNEL_ALL ];
 	for( j = 0; j < ANIM_MaxAnimsPerChannel; j++, blend++ ) {
-		if ( blend->BlendAnim( currentTime, ANIMCHANNEL_ALL, numJoints, jointFrame, baseBlend, removeOriginOffset, false, debugInfo ) ) {
+		if ( blend->BlendAnim( currentTime, ANIMCHANNEL_ALL, jointCount, jointFrame, baseBlend, removeOriginOffset, false, debugInfo ) ) {
 			hasAnim = true;
 			if ( baseBlend >= 1.0f ) {
 				break;
@@ -4341,7 +4341,7 @@ bool idAnimator::CreateFrame( int currentTime, bool force ) {
 			blendWeight = baseBlend;
 			blend = channels[ i ];
 			for( j = 0; j < ANIM_MaxAnimsPerChannel; j++, blend++ ) {
-				if ( blend->BlendAnim( currentTime, i, numJoints, jointFrame, blendWeight, removeOriginOffset, false, debugInfo ) ) {
+				if ( blend->BlendAnim( currentTime, i, jointCount, jointFrame, blendWeight, removeOriginOffset, false, debugInfo ) ) {
 					hasAnim = true;
 					if ( blendWeight >= 1.0f ) {
 						// fully blended
@@ -4361,7 +4361,7 @@ bool idAnimator::CreateFrame( int currentTime, bool force ) {
 		blend = channels[ ANIMCHANNEL_EYELIDS ];
 		blendWeight = baseBlend;
 		for( j = 0; j < ANIM_MaxAnimsPerChannel; j++, blend++ ) {
-			if ( blend->BlendAnim( currentTime, ANIMCHANNEL_EYELIDS, numJoints, jointFrame, blendWeight, removeOriginOffset, true, debugInfo ) ) {
+			if ( blend->BlendAnim( currentTime, ANIMCHANNEL_EYELIDS, jointCount, jointFrame, blendWeight, removeOriginOffset, true, debugInfo ) ) {
 				hasAnim = true;
 				if ( blendWeight >= 1.0f ) {
 					// fully blended
@@ -4382,7 +4382,7 @@ bool idAnimator::CreateFrame( int currentTime, bool force ) {
 	}
 
 	// convert the joint quaternions to rotation matrices
-	SIMDProcessor->ConvertJointQuatsToJointMats( joints, jointFrame, numJoints );
+	SIMDProcessor->ConvertJointQuatsToJointMats( joints, jointFrame, jointCount );
 
 	// check if we need to modify the origin
 	if ( jointMods.Num() && ( jointMods[0]->jointnum == 0 ) ) {
@@ -4489,7 +4489,7 @@ bool idAnimator::CreateFrame( int currentTime, bool force ) {
 	}
 
 	// transform the rest of the hierarchy
-	SIMDProcessor->TransformJoints( joints, jointParent, i, numJoints - 1 );
+	SIMDProcessor->TransformJoints( joints, jointParent, i, jointCount - 1 );
 
 	return true;
 }
@@ -4650,8 +4650,8 @@ jointHandle_t idAnimator::GetFirstChild( jointHandle_t jointnum ) const {
 idAnimator::GetJoints
 =====================
 */
-void idAnimator::GetJoints( int *numJoints, idJointMat **jointsPtr ) {
-	*numJoints = this->numJoints;
+void idAnimator::GetJoints( int *jointCount, idJointMat **jointsPtr ) {
+	*jointCount = this->numJoints;
 	*jointsPtr = this->joints;
 }
 
