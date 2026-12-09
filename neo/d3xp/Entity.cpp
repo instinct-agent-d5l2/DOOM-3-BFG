@@ -1508,7 +1508,7 @@ int idEntity::GetModelDefHandle() {
 idEntity::UpdateRenderEntity
 ================
 */
-bool idEntity::UpdateRenderEntity( renderEntity_s * outRenderEntity, const renderView_t * renderView ) {
+bool idEntity::UpdateRenderEntity( renderEntity_s * outRenderEntity, const renderView_t * inputRenderView ) {
 
 	idAnimator * animator = GetAnimator();
 	if ( animator != NULL ) {
