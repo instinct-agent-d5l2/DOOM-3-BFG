@@ -532,8 +532,8 @@ void idAI::Save( idSaveGame *savefile ) const {
 	savefile->WriteBool( GetPhysics() == static_cast<const idPhysics *>(&physicsObj) );
 
 	savefile->WriteInt(funcEmitters.Num());
-	for(int i = 0; i < funcEmitters.Num(); i++) {
-		funcEmitter_t* emitter = funcEmitters.GetIndex(i);
+	for(int areaIndex = 0; areaIndex < funcEmitters.Num(); areaIndex++) {
+		funcEmitter_t* emitter = funcEmitters.GetIndex(areaIndex);
 		savefile->WriteString(emitter->name);
 		savefile->WriteJoint(emitter->joint);
 		savefile->WriteObject(emitter->particle);
@@ -707,8 +707,8 @@ void idAI::Restore( idRestoreGame *savefile ) {
 
 
 	//Clean up the emitters
-	for(int i = 0; i < funcEmitters.Num(); i++) {
-		funcEmitter_t* emitter = funcEmitters.GetIndex(i);
+	for(int areaIndex = 0; areaIndex < funcEmitters.Num(); areaIndex++) {
+		funcEmitter_t* emitter = funcEmitters.GetIndex(areaIndex);
 		if(emitter->particle) {
 			//Destroy the emitters
 			emitter->particle->PostEventMS(&EV_Remove, 0 );
@@ -718,14 +718,14 @@ void idAI::Restore( idRestoreGame *savefile ) {
 
 	int emitterCount;
 	savefile->ReadInt( emitterCount );
-	for(int i = 0; i < emitterCount; i++) {
+	for(int areaIndex = 0; areaIndex < emitterCount; areaIndex++) {
 		funcEmitter_t newEmitter;
 		memset(&newEmitter, 0, sizeof(newEmitter));
 
-		idStr name;
-		savefile->ReadString( name ); 
+		idStr aiNameArg;
+		savefile->ReadString( aiNameArg ); 
 
-		strcpy( newEmitter.name, name.c_str() );
+		strcpy( newEmitter.name, aiNameArg.c_str() );
 
 		savefile->ReadJoint( newEmitter.joint );
 		savefile->ReadObject(reinterpret_cast<idClass *&>(newEmitter.particle));
@@ -3731,7 +3731,7 @@ idAI::EnemyPositionValid
 =====================
 */
 bool idAI::EnemyPositionValid() const {
-	trace_t	tr;
+	trace_t	aiTrace;
 	idVec3	muzzle;
 	idMat3	axis;
 
@@ -3743,8 +3743,8 @@ bool idAI::EnemyPositionValid() const {
 		return true;
 	}
 
-	gameLocal.clip.TracePoint( tr, GetEyePosition(), lastVisibleEnemyPos + lastVisibleEnemyEyeOffset, MASK_OPAQUE, this );
-	if ( tr.fraction < 1.0f ) {
+	gameLocal.clip.TracePoint( aiTrace, GetEyePosition(), lastVisibleEnemyPos + lastVisibleEnemyEyeOffset, MASK_OPAQUE, this );
+	if ( aiTrace.fraction < 1.0f ) {
 		// can't see the area yet, so don't know if he's there or not
 		return true;
 	}
@@ -3836,11 +3836,11 @@ void idAI::SetEnemyPosition() {
 		}
 
 		if ( move.moveType == MOVETYPE_FLY ) {
-			predictedPath_t path;
+			predictedPath_t searchPath;
 			idVec3 end = move.moveDest;
 			end.z += enemyEnt->EyeOffset().z + fly_offset;
-			idAI::PredictPath( this, aas, move.moveDest, end - move.moveDest, 1000, 1000, SE_BLOCKED, path );
-			move.moveDest = path.endPos;
+			idAI::PredictPath( this, aas, move.moveDest, end - move.moveDest, 1000, 1000, SE_BLOCKED, searchPath );
+			move.moveDest = searchPath.endPos;
 			move.toAreaNum = PointReachableAreaNum( move.moveDest, 1.0f );
 		}
 	}
@@ -3972,7 +3972,7 @@ void idAI::SetEnemy( idActor *newEnemy ) {
 idAI::FirstVisiblePointOnPath
 ============
 */
-idVec3 idAI::FirstVisiblePointOnPath( const idVec3 origin, const idVec3 &target, int travelFlags ) const {
+idVec3 idAI::FirstVisiblePointOnPath( const idVec3 origin, const idVec3 &target, int travelFlagsArg ) const {
 	int i, areaNum, targetAreaNum, curAreaNum, travelTime;
 	idVec3 curOrigin;
 	idReachability *reach;
@@ -3997,7 +3997,7 @@ idVec3 idAI::FirstVisiblePointOnPath( const idVec3 origin, const idVec3 &target,
 
 	for( i = 0; i < 10; i++ ) {
 
-		if ( !aas->RouteToGoalArea( curAreaNum, curOrigin, targetAreaNum, travelFlags, travelTime, &reach ) ) {
+		if ( !aas->RouteToGoalArea( curAreaNum, curOrigin, targetAreaNum, travelFlagsArg, travelTime, &reach ) ) {
 			break;
 		}
 
@@ -4136,8 +4136,8 @@ bool idAI::GetAimDir( const idVec3 &firePos, idEntity *aimAtEnt, const idEntity 
 idAI::BeginAttack
 =====================
 */
-void idAI::BeginAttack( const char *name ) {
-	attack = name;
+void idAI::BeginAttack( const char *aiNameArg ) {
+	attack = aiNameArg;
 	lastAttackTime = gameLocal.time;
 }
 
@@ -4200,7 +4200,7 @@ idProjectile *idAI::LaunchProjectile( const char *jointname, idEntity *target, b
 	idVec3				muzzle;
 	idVec3				dir;
 	idVec3				start;
-	trace_t				tr;
+	trace_t				aiTrace;
 	idBounds			projBounds;
 	float				distance;
 	const idClipModel	*projClip;
@@ -4273,8 +4273,8 @@ idProjectile *idAI::LaunchProjectile( const char *jointname, idEntity *target, b
 			start = ownerBounds.GetCenter();
 		}
 
-		gameLocal.clip.Translation( tr, start, muzzle, projClip, axis, MASK_SHOT_RENDERMODEL, this );
-		muzzle = tr.endpos;
+		gameLocal.clip.Translation( aiTrace, start, muzzle, projClip, axis, MASK_SHOT_RENDERMODEL, this );
+		muzzle = aiTrace.endpos;
 	}
 
 	// set aiming direction
@@ -4365,8 +4365,8 @@ void idAI::DirectDamage( const char *meleeDefName, idEntity *ent ) {
 	}
 
 	if ( !ent->fl.takedamage ) {
-		const idSoundShader *shader = declManager->FindSound(meleeDef->GetString( "snd_miss" ));
-		StartSoundShader( shader, SND_CHANNEL_DAMAGE, 0, false, NULL );
+		const idSoundShader *shaderName = declManager->FindSound(meleeDef->GetString( "snd_miss" ));
+		StartSoundShader( shaderName, SND_CHANNEL_DAMAGE, 0, false, NULL );
 		return;
 	}
 
@@ -4844,9 +4844,9 @@ void idAI::TriggerFX( const char* joint, const char* fx ) {
 	}
 }
 
-idEntity* idAI::StartEmitter( const char* name, const char* joint, const char* particle ) {
+idEntity* idAI::StartEmitter( const char* aiNameArg, const char* joint, const char* particle ) {
 
-	idEntity* existing = GetEmitter(name);
+	idEntity* existing = GetEmitter(aiNameArg);
 	if(existing) {
 		return existing;
 	}
@@ -4897,7 +4897,7 @@ idEntity* idAI::StartEmitter( const char* name, const char* joint, const char* p
 	
 	//Keep a reference to the emitter so we can track it
 	funcEmitter_t newEmitter;
-	strcpy(newEmitter.name, name);
+	strcpy(newEmitter.name, aiNameArg);
 	newEmitter.particle = (idFuncEmitter*)ent;
 	newEmitter.joint = jointNum;
 	funcEmitters.Set(newEmitter.name, newEmitter);
@@ -4910,22 +4910,22 @@ idEntity* idAI::StartEmitter( const char* name, const char* joint, const char* p
 	return newEmitter.particle;
 }
 
-idEntity* idAI::GetEmitter( const char* name ) {
+idEntity* idAI::GetEmitter( const char* aiNameArg ) {
 	funcEmitter_t* emitter;
-	funcEmitters.Get(name, &emitter);
+	funcEmitters.Get(aiNameArg, &emitter);
 	if(emitter) {
 		return emitter->particle;
 	}
 	return NULL;
 }
 
-void idAI::StopEmitter( const char* name ) {
+void idAI::StopEmitter( const char* aiNameArg ) {
 	funcEmitter_t* emitter;
-	funcEmitters.Get(name, &emitter);
+	funcEmitters.Get(aiNameArg, &emitter);
 	if(emitter) {
 		emitter->particle->Unbind();
 		emitter->particle->PostEventMS( &EV_Remove, 0 );
-		funcEmitters.Remove(name);
+		funcEmitters.Remove(aiNameArg);
 	}
 }
 
