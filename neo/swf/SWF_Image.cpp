@@ -166,7 +166,7 @@ and write it out.
 void RectAllocator( const idList<idVec2i> &inputSizes, idList<idVec2i> &outputPositions, idVec2i &totalSize );
 float RectPackingFraction( const idList<idVec2i> &inputSizes, const idVec2i totalSize );
 
-void idSWF::WriteSwfImageAtlas( const char *filename ) {
+void idSWF::WriteSwfImageAtlas( const char *atlasFilename ) {
 	idList<idVec2i>	inputSizes;
 	inputSizes.SetNum( packImages.Num() );
 	for ( int i = 0 ; i < packImages.Num() ; i++ ) {
@@ -217,21 +217,21 @@ void idSWF::WriteSwfImageAtlas( const char *filename ) {
 		int	maxV[4] = { 0, 0, 0, 0 };
 		for ( int j = 0 ; j < pack.trueSize.x * pack.trueSize.y * 4 ; j++ ) {
 			int	v = pack.imageData[ j ];
-			int	x = j & 3;
-			if ( v < minV[x] ) {
-				minV[x] = v;
+			int channelIndex = j & 3;
+			if ( v < minV[channelIndex] ) {
+				minV[channelIndex] = v;
 			}
-			if ( v > maxV[x] ) {
-				maxV[x] = v;
+			if ( v > maxV[channelIndex] ) {
+				maxV[channelIndex] = v;
 			}
 		}
 //		idLib::Printf( "Color normalize: %3i:%3i  %3i:%3i  %3i:%3i  %3i:%3i\n",
 //			minV[0], maxV[0], minV[1], maxV[1], minV[2], maxV[2], minV[3], maxV[3] );
 
 		// don't divide by zero
-		for ( int x = 0 ; x < 4 ; x++ ) {
-			if ( maxV[x] == 0 ) {
-				maxV[x] = 1;
+		for ( int channelIndex = 0; channelIndex < 4; channelIndex++ ) {
+			if ( maxV[channelIndex] == 0 ) {
+				maxV[channelIndex] = 1;
 			}
 		}
 		// rescale the image
@@ -245,8 +245,8 @@ void idSWF::WriteSwfImageAtlas( const char *filename ) {
 		// and just doing a scale avoids changing more code.
 		for ( int j = 0; j < pack.trueSize.x * pack.trueSize.y * 4; j++ ) {
 			int	v = pack.imageData[ j ];
-			int	x = j & 3;
-			v = v * 255 / maxV[x];
+			int channelIndex = j & 3;
+			v = v * 255 / maxV[channelIndex];
 			pack.imageData[ j ] = v;
 		}
 
@@ -285,8 +285,8 @@ void idSWF::WriteSwfImageAtlas( const char *filename ) {
 		entry->imageSize.y = pack.trueSize.y;
 		entry->imageAtlasOffset.x = x + 1;
 		entry->imageAtlasOffset.y = y + 1;
-		for ( int i = 0; i < 4; i++ ) {
-			entry->channelScale[i] = maxV[i] / 255.0f;
+		for ( int channelScaleIndex = 0; channelScaleIndex < 4; channelScaleIndex++ ) {
+			entry->channelScale[channelScaleIndex] = maxV[channelScaleIndex] / 255.0f;
 		}
 
 		Mem_Free( pack.imageData );
@@ -294,7 +294,7 @@ void idSWF::WriteSwfImageAtlas( const char *filename ) {
 	}
 
 	// the TGA is only for examination during development
-	R_WriteTGA( filename, swfAtlas.Ptr(), atlasWidth, atlasHeight, false, "fs_basepath" );
+	R_WriteTGA( atlasFilename, swfAtlas.Ptr(), atlasWidth, atlasHeight, false, "fs_basepath" );
 }
 
 /*
@@ -383,12 +383,12 @@ Identical to DefineBits, except it uses a local JPEG table (not the one defined 
 void idSWF::DefineBitsJPEG2( idSWFBitStream & bitstream ) {
 	uint16 characterID = bitstream.ReadU16();
 
-	idDecompressJPEG jpeg;
+	idDecompressJPEG localJpeg;
 
 	int jpegSize = bitstream.Length() - sizeof( uint16 );
 
 	int width, height;
-	byte * imageData = jpeg.Load( bitstream.ReadData( jpegSize ), jpegSize, width, height );
+	byte * imageData = localJpeg.Load( bitstream.ReadData( jpegSize ), jpegSize, width, height );
 	if ( imageData == NULL ) {
 		return;
 	}
@@ -408,10 +408,10 @@ void idSWF::DefineBitsJPEG3( idSWFBitStream & bitstream ) {
 	uint16 characterID = bitstream.ReadU16();
 	uint32 jpegSize = bitstream.ReadU32();
 
-	idDecompressJPEG jpeg;
+	idDecompressJPEG localJpeg;
 
 	int width, height;
-	byte * imageData = jpeg.Load( bitstream.ReadData( jpegSize ), jpegSize, width, height );
+	byte * imageData = localJpeg.Load( bitstream.ReadData( jpegSize ), jpegSize, width, height );
 	if ( imageData == NULL ) {
 		return;
 	}
