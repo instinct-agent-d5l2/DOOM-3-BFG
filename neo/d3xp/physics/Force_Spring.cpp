@@ -65,8 +65,8 @@ idForce_Spring::~idForce_Spring() {
 idForce_Spring::InitSpring
 ================
 */
-void idForce_Spring::InitSpring( float Kstretch, float Kcompress, float damping, float restLength ) {
-	this->Kstretch = Kstretch;
+void idForce_Spring::InitSpring( float stretchStiffness, float Kcompress, float damping, float restLength ) {
+	this->Kstretch = stretchStiffness;
 	this->Kcompress = Kcompress;
 	this->damping = damping;
 	this->restLength = restLength;
