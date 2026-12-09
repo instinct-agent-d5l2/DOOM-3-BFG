@@ -1128,7 +1128,7 @@ idAF::LoadState
 */
 void idAF::LoadState( const idDict &args ) {
 	const idKeyValue *kv;
-	idStr name;
+	idStr constraintName;
 	idAFBody *body;
 	idVec3 origin;
 	idAngles angles;
@@ -1136,15 +1136,15 @@ void idAF::LoadState( const idDict &args ) {
 	kv = args.MatchPrefix( "body ", NULL );
 	while ( kv ) {
 
-		name = kv->GetKey();
-		name.Strip( "body " );
-		body = physicsObj.GetBody( name );
+		constraintName = kv->GetKey();
+		constraintName.Strip( "body " );
+		body = physicsObj.GetBody( constraintName );
 		if ( body ) {
 			sscanf( kv->GetValue(), "%f %f %f %f %f %f", &origin.x, &origin.y, &origin.z, &angles.pitch, &angles.yaw, &angles.roll );
 			body->SetWorldOrigin( origin );
 			body->SetWorldAxis( angles.ToMat3() );
 		} else {
-			gameLocal.Warning("Unknown body part %s in articulated figure %s", name.c_str(), this->name.c_str()); 
+			gameLocal.Warning("Unknown body part %s in articulated figure %s", constraintName.c_str(), this->name.c_str()); 
 		}
 
 		kv = args.MatchPrefix( "body ", kv );
@@ -1160,7 +1160,7 @@ idAF::AddBindConstraints
 */
 void idAF::AddBindConstraints() {
 	const idKeyValue *kv;
-	idStr name;
+	idStr constraintName;
 	idAFBody *body;
 	idLexer lexer;
 	idToken type, bodyName, jointName;
@@ -1181,8 +1181,8 @@ void idAF::AddBindConstraints() {
 
 	// parse all the bind constraints
 	for ( kv = args.MatchPrefix( "bindConstraint ", NULL ); kv; kv = args.MatchPrefix( "bindConstraint ", kv ) ) {
-		name = kv->GetKey();
-		name.Strip( "bindConstraint " );
+		constraintName = kv->GetKey();
+		constraintName.Strip( "bindConstraint " );
 
 		lexer.LoadMemory( kv->GetValue(), kv->GetValue().Length(), kv->GetKey() );
 		lexer.ReadToken( &type );
@@ -1198,13 +1198,13 @@ void idAF::AddBindConstraints() {
 		if ( type.Icmp( "fixed" ) == 0 ) {
 			idAFConstraint_Fixed *c;
 
-			c = new (TAG_PHYSICS_AF) idAFConstraint_Fixed( name, body, NULL );
+			c = new (TAG_PHYSICS_AF) idAFConstraint_Fixed( constraintName, body, NULL );
 			physicsObj.AddConstraint( c );
 		}
 		else if ( type.Icmp( "ballAndSocket" ) == 0 ) {
 			idAFConstraint_BallAndSocketJoint *c;
 
-			c = new (TAG_PHYSICS_AF) idAFConstraint_BallAndSocketJoint( name, body, NULL );
+			c = new (TAG_PHYSICS_AF) idAFConstraint_BallAndSocketJoint( constraintName, body, NULL );
 			physicsObj.AddConstraint( c );
 			lexer.ReadToken( &jointName );
 
@@ -1219,7 +1219,7 @@ void idAF::AddBindConstraints() {
 		else if ( type.Icmp( "universal" ) == 0 ) {
 			idAFConstraint_UniversalJoint *c;
 
-			c = new (TAG_PHYSICS_AF) idAFConstraint_UniversalJoint( name, body, NULL );
+			c = new (TAG_PHYSICS_AF) idAFConstraint_UniversalJoint( constraintName, body, NULL );
 			physicsObj.AddConstraint( c );
 			lexer.ReadToken( &jointName );
 
@@ -1254,15 +1254,15 @@ void idAF::RemoveBindConstraints() {
 	}
 
 	const idDict &args = self->spawnArgs;
-	idStr name;
+	idStr constraintName;
 
 	kv = args.MatchPrefix( "bindConstraint ", NULL );
 	while ( kv ) {
-		name = kv->GetKey();
-		name.Strip( "bindConstraint " );
+		constraintName = kv->GetKey();
+		constraintName.Strip( "bindConstraint " );
 
-		if ( physicsObj.GetConstraint( name ) ) {
-            physicsObj.DeleteConstraint( name );
+		if ( physicsObj.GetConstraint( constraintName ) ) {
+            physicsObj.DeleteConstraint( constraintName );
 		}
 
 		kv = args.MatchPrefix( "bindConstraint ", kv );
