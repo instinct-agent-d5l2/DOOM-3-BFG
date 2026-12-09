@@ -48,10 +48,10 @@ void idMenuHandler_Scoreboard::Update() {
 				menuScreens[ activeScreen ]->HideScreen( static_cast<mainMenuTransition_t>(transition) );
 			}
 
-			idMenuWidget_CommandBar * cmdBar = dynamic_cast< idMenuWidget_CommandBar * >( GetChildFromIndex( SCOREBOARD_WIDGET_CMD_BAR ) );
-			if ( cmdBar != NULL ) {
-				cmdBar->ClearAllButtons();
-				cmdBar->Update();
+			idMenuWidget_CommandBar * commandBarWidget = dynamic_cast< idMenuWidget_CommandBar * >( GetChildFromIndex( SCOREBOARD_WIDGET_CMD_BAR ) );
+			if ( commandBarWidget != NULL ) {
+				commandBarWidget->ClearAllButtons();
+				commandBarWidget->Update();
 			}
 
 			idSWFSpriteInstance * bg = gui->GetRootObject().GetNestedSprite( "background" );
