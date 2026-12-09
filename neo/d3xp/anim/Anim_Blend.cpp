@@ -279,7 +279,7 @@ idAnim::AddFrameCommand
 Returns NULL if no error.
 =====================
 */
-const char *idAnim::AddFrameCommand( const idDeclModelDef *modelDef, int framenum, idLexer &src, const idDict *def ) {
+const char *idAnim::AddFrameCommand( const idDeclModelDef *sourceModelDef, int framenum, idLexer &src, const idDict *def ) {
 	int					i;
 	int					index;
 	idStr				text;
@@ -529,7 +529,7 @@ const char *idAnim::AddFrameCommand( const idDeclModelDef *modelDef, int framenu
 		if( !src.ReadTokenOnLine( &token ) ) {
 			return "Unexpected end of line";
 		}
-		if ( ( token != "" ) && !modelDef->FindJoint( token ) ) {
+		if ( ( token != "" ) && !sourceModelDef->FindJoint( token ) ) {
 			return va( "Joint '%s' not found", token.c_str() );
 		}
 		fc.type = FC_MUZZLEFLASH;
@@ -538,7 +538,7 @@ const char *idAnim::AddFrameCommand( const idDeclModelDef *modelDef, int framenu
 		if( !src.ReadTokenOnLine( &token ) ) {
 			return "Unexpected end of line";
 		}
-		if ( !modelDef->FindJoint( token ) ) {
+		if ( !sourceModelDef->FindJoint( token ) ) {
 			return va( "Joint '%s' not found", token.c_str() );
 		}
 		fc.type = FC_CREATEMISSILE;
@@ -547,7 +547,7 @@ const char *idAnim::AddFrameCommand( const idDeclModelDef *modelDef, int framenu
 		if( !src.ReadTokenOnLine( &token ) ) {
 			return "Unexpected end of line";
 		}
-		if ( !modelDef->FindJoint( token ) ) {
+		if ( !sourceModelDef->FindJoint( token ) ) {
 			return va( "Joint '%s' not found", token.c_str() );
 		}
 		fc.type = FC_LAUNCHMISSILE;
@@ -556,7 +556,7 @@ const char *idAnim::AddFrameCommand( const idDeclModelDef *modelDef, int framenu
 		if( !src.ReadTokenOnLine( &token ) ) {
 			return "Unexpected end of line";
 		}
-		jointInfo = modelDef->FindJoint( token );
+		jointInfo = sourceModelDef->FindJoint( token );
 		if ( !jointInfo ) {
 			return va( "Joint '%s' not found", token.c_str() );
 		}
@@ -580,7 +580,7 @@ const char *idAnim::AddFrameCommand( const idDeclModelDef *modelDef, int framenu
 		if( !src.ReadTokenOnLine( &token ) ) {
 			return "Unexpected end of line";
 		}
-		jointInfo = modelDef->FindJoint( token );
+		jointInfo = sourceModelDef->FindJoint( token );
 		if ( !jointInfo ) {
 			return va( "Joint '%s' not found", token.c_str() );
 		}
@@ -606,7 +606,7 @@ const char *idAnim::AddFrameCommand( const idDeclModelDef *modelDef, int framenu
 		if( !src.ReadTokenOnLine( &token ) ) {
 			return "Unexpected end of line";
 		}
-		jointInfo = modelDef->FindJoint( token );
+		jointInfo = sourceModelDef->FindJoint( token );
 		if ( !jointInfo ) {
 			return va( "Joint '%s' not found", token.c_str() );
 		}
