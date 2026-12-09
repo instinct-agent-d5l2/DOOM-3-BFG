@@ -61,9 +61,9 @@ idForce_Drag::~idForce_Drag() {
 idForce_Drag::Init
 ================
 */
-void idForce_Drag::Init( float damping ) {
-	if ( damping >= 0.0f && damping < 1.0f ) {
-		this->damping = damping;
+void idForce_Drag::Init( float dampingValue ) {
+	if ( dampingValue >= 0.0f && dampingValue < 1.0f ) {
+		this->damping = dampingValue;
 	}
 }
 
