@@ -94,8 +94,8 @@ size_t function_t::Allocated() const {
 function_t::SetName
 ================
 */
-void function_t::SetName( const char *name ) {
-	this->name = name;
+void function_t::SetName( const char *functionName ) {
+	this->name = functionName;
 }
 
 /*
