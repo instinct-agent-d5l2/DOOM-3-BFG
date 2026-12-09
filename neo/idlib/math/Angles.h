@@ -105,10 +105,10 @@ extern idAngles ang_zero;
 ID_INLINE idAngles::idAngles() {
 }
 
-ID_INLINE idAngles::idAngles( float pitch, float yaw, float roll ) {
-	this->pitch = pitch;
-	this->yaw	= yaw;
-	this->roll	= roll;
+ID_INLINE idAngles::idAngles( float newPitch, float newYaw, float newRoll ) {
+	this->pitch = newPitch;
+	this->yaw	= newYaw;
+	this->roll	= newRoll;
 }
 
 ID_INLINE idAngles::idAngles( const idVec3 &v ) {
@@ -117,10 +117,10 @@ ID_INLINE idAngles::idAngles( const idVec3 &v ) {
 	this->roll	= v[2];
 }
 
-ID_INLINE void idAngles::Set( float pitch, float yaw, float roll ) {
-	this->pitch = pitch;
-	this->yaw	= yaw;
-	this->roll	= roll;
+ID_INLINE void idAngles::Set( float newPitch, float newYaw, float newRoll ) {
+	this->pitch = newPitch;
+	this->yaw	= newYaw;
+	this->roll	= newRoll;
 }
 
 ID_INLINE idAngles &idAngles::Zero() {
