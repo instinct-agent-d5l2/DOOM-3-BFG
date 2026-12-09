@@ -1055,12 +1055,12 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 	idStr inputText;
 	if ( inputField ) {
 		if ( textLines.Num() > 0 ) {
-			idStr & renderedText = textLines[0];
+			idStr & renderedTextInner1058 = textLines[0];
 			float left = bounds.tl.x;
 
 			int startCheckIndex = textInstance->GetInputStartChar();
 
-			if ( startCheckIndex >= renderedText.Length() ) {
+			if ( startCheckIndex >= renderedTextInner1058.Length() ) {
 				startCheckIndex = 0;
 			}
 
@@ -1070,8 +1070,8 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 
 			bool endFound = false;
 			int inputCharIndex = startCheckIndex;
-			while ( inputCharIndex < renderedText.Length() ) {
-				uint32 tc = renderedText.UTF8Char( inputCharIndex );
+			while ( inputCharIndex < renderedTextInner1058.Length() ) {
+				uint32 tc = renderedTextInner1058.UTF8Char( inputCharIndex );
 				scaledGlyphInfo_t glyph;
 				fontInfo->GetScaledGlyph( glyphScale, tc, glyph );
 				float glyphSkip = glyph.xSkip;
@@ -1105,7 +1105,7 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 			}
 
 			if ( !endFound ) {
-				inputEndChar = renderedText.Length();
+				inputEndChar = renderedTextInner1058.Length();
 			}
 
 			startCheckIndex += endCharacter;
@@ -1121,11 +1121,11 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 		}
 		
 		if ( t < textLine ) {
-			idStr & renderedText = textLines[t];
-			c += renderedText.Length();
+			idStr & renderedTextInner1124 = textLines[t];
+			c += renderedTextInner1124.Length();
 			startCharacter = endCharacter;
-			endCharacter = startCharacter + renderedText.Length();
-			overallIndex += renderedText.Length();
+			endCharacter = startCharacter + renderedTextInner1124.Length();
+			overallIndex += renderedTextInner1124.Length();
 
 			// find the right icon index if we scrolled passed the previous ones
 			for ( int iconChar = curIcon; iconChar < tooltipIconList.Num(); ++iconChar ) {
@@ -1145,8 +1145,8 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 
 		startCharacter = endCharacter;
 
-		idStr & renderedText = textLines[textLine];
-		int lastChar = renderedText.Length();
+		idStr & renderedTextInner1148 = textLines[textLine];
+		int lastChar = renderedTextInner1148.Length();
 		if ( textInstance->IsSubtitle() ) {
 			lastChar = textInstance->GetSubEndIndex();
 		}
@@ -1162,7 +1162,7 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 			cursorPos -= startCharacter;
 			endCharacter = inputEndChar;
 			lastChar = endCharacter;
-			renderedText = renderedText.Mid( startCharacter, endCharacter - startCharacter );
+			renderedTextInner1148 = renderedTextInner1148.Mid( startCharacter, endCharacter - startCharacter );
 		} else {
 
 			if ( lastChar == 0 ) {
@@ -1182,9 +1182,9 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 				i += tooltipIconList[curIcon].endIndex - tooltipIconList[curIcon].startIndex - 1;
 				curIcon++;
 			} else {
-				if ( i < renderedText.Length() ) {
+				if ( i < renderedTextInner1148.Length() ) {
 					scaledGlyphInfo_t glyph;
-					fontInfo->GetScaledGlyph( glyphScale, renderedText.UTF8Char( i ), glyph );
+					fontInfo->GetScaledGlyph( glyphScale, renderedTextInner1148.UTF8Char( i ), glyph );
 					width += glyph.xSkip;
 					if ( textInstance->HasStroke() ) {
 						width += ( swf_textStrokeSizeGlyphSpacer.GetFloat() * textInstance->GetStrokeWeight() * glyphScale );
@@ -1214,7 +1214,7 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 
 			int idx = 0;
 			scaledGlyphInfo_t glyph;
-			fontInfo->GetScaledGlyph( glyphScale, renderedText.UTF8Char( idx ), glyph );
+			fontInfo->GetScaledGlyph( glyphScale, renderedTextInner1148.UTF8Char( idx ), glyph );
 
 			topSpace = ( ( biggestGlyphHeight * imageScale ) - glyph.height ) / 2.0f;
 
@@ -1278,19 +1278,19 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 		idVec4 textColor = defaultColor;
 		while ( i < lastChar ) {		
 
-			if ( i >= renderedText.Length() ) {
+			if ( i >= renderedTextInner1148.Length() ) {
 				break;
 			}
 
 			// Support colors
 			if ( !textInstance->ignoreColor ) {
-				if ( renderedText[ i ] == C_COLOR_ESCAPE ) {
-					if ( idStr::IsColor( renderedText.c_str() + i++ ) ) {
-						if ( renderedText[ i ] == C_COLOR_DEFAULT ) {
+				if ( renderedTextInner1148[ i ] == C_COLOR_ESCAPE ) {
+					if ( idStr::IsColor( renderedTextInner1148.c_str() + i++ ) ) {
+						if ( renderedTextInner1148[ i ] == C_COLOR_DEFAULT ) {
 							i++;
 							textColor = defaultColor;
 						} else {
-							textColor = idStr::ColorForIndex( renderedText[ i++ ] );
+							textColor = idStr::ColorForIndex( renderedTextInner1148[ i++ ] );
 							textColor.w = defaultColor.w;
 						}
 						continue;
@@ -1298,7 +1298,7 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 				}
 			}
 
-			uint32 character = renderedText.UTF8Char( i );
+			uint32 character = renderedTextInner1148.UTF8Char( i );
 
 			if ( character == '\n' ) {
 				c++;
@@ -1398,12 +1398,12 @@ void idSWF::RenderEditText( idRenderSystem * gui, idSWFTextInstance * textInstan
 			float s2 = glyph.s2;
 			float t2 = glyph.t2;
 			if ( c > selStart && c <= selEnd ) {
-				idVec2 quadTopLeft = matrix.Transform( idVec2( x, y ) );
-				idVec2 quadTopRight = matrix.Transform( idVec2( x + glyphSkip, y ) );
-				idVec2 quadBottomRight = matrix.Transform( idVec2( x + glyphSkip, y + linespacing ) );
-				idVec2 quadBottomLeft = matrix.Transform( idVec2( x, y + linespacing ) );
+				idVec2 quadTopLeftInner1401 = matrix.Transform( idVec2( x, y ) );
+				idVec2 quadTopRightInner1402 = matrix.Transform( idVec2( x + glyphSkip, y ) );
+				idVec2 quadBottomRightInner1403 = matrix.Transform( idVec2( x + glyphSkip, y + linespacing ) );
+				idVec2 quadBottomLeftInner1404 = matrix.Transform( idVec2( x, y + linespacing ) );
 				gui->SetColor( selColor );
-				DrawStretchPic( idVec4( quadTopLeft.x, quadTopLeft.y, 0, 0 ), idVec4( quadTopRight.x, quadTopRight.y, 1, 0 ), idVec4( quadBottomRight.x, quadBottomRight.y, 1, 1 ), idVec4( quadBottomLeft.x, quadBottomLeft.y, 0, 1 ), white );
+				DrawStretchPic( idVec4( quadTopLeftInner1401.x, quadTopLeftInner1401.y, 0, 0 ), idVec4( quadTopRightInner1402.x, quadTopRightInner1402.y, 1, 0 ), idVec4( quadBottomRightInner1403.x, quadBottomRightInner1403.y, 1, 1 ), idVec4( quadBottomLeftInner1404.x, quadBottomLeftInner1404.y, 0, 1 ), white );
 				gui->SetColor( textColor );
 			}
 
