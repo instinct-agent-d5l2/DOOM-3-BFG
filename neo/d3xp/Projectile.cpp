@@ -2296,12 +2296,12 @@ void idBFGProjectile::Launch( const idVec3 &start, const idVec3 &dir, const idVe
 		SetTimeState	ts( maledict->timeGroup );
 
 		idVec3			realPoint;
-		idMat3			temp;
+		idMat3			newAxis;
 		float			dist;
 		jointHandle_t	bodyJoint;
 
 		bodyJoint = maledict->GetAnimator()->GetJointHandle( "Chest1" );
-		maledict->GetJointWorldTransform( bodyJoint, gameLocal.time, realPoint, temp );
+		maledict->GetJointWorldTransform( bodyJoint, gameLocal.time, realPoint, newAxis );
 
 		dist = idVec3( realPoint - GetPhysics()->GetOrigin() ).Length();
 
@@ -2458,12 +2458,12 @@ void idDebris::Spawn() {
 idDebris::Create
 ================
 */
-void idDebris::Create( idEntity *owner, const idVec3 &start, const idMat3 &axis ) {
+void idDebris::Create( idEntity *newOwner, const idVec3 &start, const idMat3 &axis ) {
 	Unbind();
 	GetPhysics()->SetOrigin( start );
 	GetPhysics()->SetAxis( axis );
 	GetPhysics()->SetContents( 0 );
-	this->owner = owner;
+	this->owner = newOwner;
 	smokeFly = NULL;
 	smokeFlyTime = 0;
 	sndBounce = NULL;
@@ -2951,13 +2951,13 @@ void idHomingProjectile::Launch( const idVec3 &start, const idVec3 &dir, const i
 		if ( owner.GetEntity()->IsType( idAI::Type ) ) {
 			enemy = static_cast<idAI *>( owner.GetEntity() )->GetEnemy();
 		} else if ( owner.GetEntity()->IsType( idPlayer::Type ) ) {
-			trace_t tr;
+			trace_t newTrace;
 			idPlayer *player = static_cast<idPlayer*>( owner.GetEntity() );
-			idVec3 start = player->GetEyePosition();
-			idVec3 end = start + player->viewAxis[0] * 1000.0f;
-			gameLocal.clip.TracePoint( tr, start, end, MASK_SHOT_RENDERMODEL | CONTENTS_BODY, owner.GetEntity() );
-			if ( tr.fraction < 1.0f ) {
-				enemy = gameLocal.GetTraceEntity( tr );
+			idVec3 eyePosition = player->GetEyePosition();
+			idVec3 end = eyePosition + player->viewAxis[0] * 1000.0f;
+			gameLocal.clip.TracePoint( newTrace, eyePosition, end, MASK_SHOT_RENDERMODEL | CONTENTS_BODY, owner.GetEntity() );
+			if ( newTrace.fraction < 1.0f ) {
+				enemy = gameLocal.GetTraceEntity( newTrace );
 			} 
 			// ignore actors on the player's team
 			if ( enemy.GetEntity() == NULL || !enemy.GetEntity()->IsType( idActor::Type ) || ( static_cast<idActor *>( enemy.GetEntity() )->team == player->team ) ) {
