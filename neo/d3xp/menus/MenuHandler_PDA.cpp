@@ -133,9 +133,9 @@ void idMenuHandler_PDA::ActivateMenu( bool show ) {
 			names.Append( pda->GetPdaName() );	
 			pdaNames.Append( names );
 		}	
-		idMenuWidget_DynamicList * pdaList = dynamic_cast< idMenuWidget_DynamicList * >( GetChildFromIndex( PDA_WIDGET_PDA_LIST ) );
-		if ( pdaList != NULL ) {
-			pdaList->SetListData( pdaNames );
+		idMenuWidget_DynamicList * pdaListWidget = dynamic_cast< idMenuWidget_DynamicList * >( GetChildFromIndex( PDA_WIDGET_PDA_LIST ) );
+		if ( pdaListWidget != NULL ) {
+			pdaListWidget->SetListData( pdaNames );
 		}
 
 		navOptions.Clear();
@@ -143,17 +143,17 @@ void idMenuHandler_PDA::ActivateMenu( bool show ) {
 		navOptions.Append( idLocalization::GetString( "#str_01442" ) );
 		navOptions.Append( idLocalization::GetString( "#str_01440" ) );
 		navOptions.Append( idLocalization::GetString( "#str_01414" ) );
-		idMenuWidget_NavBar * navBar = dynamic_cast< idMenuWidget_NavBar * >( GetChildFromIndex( PDA_WIDGET_NAV_BAR ) );
-		if ( navBar != NULL ) {
-			navBar->SetListHeadings( navOptions );
-			navBar->SetFocusIndex( 0 );			
-			navBar->Update();
+		idMenuWidget_NavBar * pdaNavBarWidget = dynamic_cast< idMenuWidget_NavBar * >( GetChildFromIndex( PDA_WIDGET_NAV_BAR ) );
+		if ( pdaNavBarWidget != NULL ) {
+			pdaNavBarWidget->SetListHeadings( navOptions );
+			pdaNavBarWidget->SetFocusIndex( 0 );			
+			pdaNavBarWidget->Update();
 		}
 
-		idMenuWidget_CommandBar * cmdBar = dynamic_cast< idMenuWidget_CommandBar * >( GetChildFromIndex( PDA_WIDGET_CMD_BAR ) );
-		if ( cmdBar != NULL ) {
-			cmdBar->ClearAllButtons();
-			cmdBar->Update();
+		idMenuWidget_CommandBar * pdaCommandBarWidget = dynamic_cast< idMenuWidget_CommandBar * >( GetChildFromIndex( PDA_WIDGET_CMD_BAR ) );
+		if ( pdaCommandBarWidget != NULL ) {
+			pdaCommandBarWidget->ClearAllButtons();
+			pdaCommandBarWidget->Update();
 		}
 
 	} else {
@@ -370,10 +370,10 @@ bool idMenuHandler_PDA::HandleAction( idWidgetAction & action, const idWidgetEve
 	switch ( actionType ) {
 		case WIDGET_ACTION_PDA_SELECT_USER: {
 			int index = parms[0].ToInteger();
-			idMenuWidget_DynamicList * pdaList = dynamic_cast< idMenuWidget_DynamicList * >( GetChildFromIndex( PDA_WIDGET_PDA_LIST ) );
-			if ( pdaList != NULL ) {
-				pdaList->SetViewIndex( pdaList->GetViewOffset() + index );
-				pdaList->SetFocusIndex( index );
+			idMenuWidget_DynamicList * pdaListWidget = dynamic_cast< idMenuWidget_DynamicList * >( GetChildFromIndex( PDA_WIDGET_PDA_LIST ) );
+			if ( pdaListWidget != NULL ) {
+				pdaListWidget->SetViewIndex( pdaListWidget->GetViewOffset() + index );
+				pdaListWidget->SetFocusIndex( index );
 			}
 			return true;
 		}
@@ -383,19 +383,19 @@ bool idMenuHandler_PDA::HandleAction( idWidgetAction & action, const idWidgetEve
 				return true;
 			}
 			int delta = parms[0].ToInteger();
-			idMenuWidget_NavBar * navBar = dynamic_cast< idMenuWidget_NavBar * >( GetChildFromIndex( PDA_WIDGET_NAV_BAR ) );
-			if ( navBar != NULL ) {
-				int focused = navBar->GetFocusIndex();
+			idMenuWidget_NavBar * pdaNavBarWidget = dynamic_cast< idMenuWidget_NavBar * >( GetChildFromIndex( PDA_WIDGET_NAV_BAR ) );
+			if ( pdaNavBarWidget != NULL ) {
+				int focused = pdaNavBarWidget->GetFocusIndex();
 				focused += delta;
 				if ( focused < 0 ) {
-					focused = navBar->GetNumVisibleOptions() - 1;
-				} else if ( focused >= navBar->GetNumVisibleOptions() ) {
+					focused = pdaNavBarWidget->GetNumVisibleOptions() - 1;
+				} else if ( focused >= pdaNavBarWidget->GetNumVisibleOptions() ) {
 					focused = 0;
 				}
 
-				navBar->SetViewIndex( focused );
-				navBar->SetFocusIndex( focused, true );
-				navBar->Update();
+				pdaNavBarWidget->SetViewIndex( focused );
+				pdaNavBarWidget->SetFocusIndex( focused, true );
+				pdaNavBarWidget->Update();
 
 				nextScreen = activeScreen + delta;
 				if ( nextScreen < 0 ) {
@@ -429,11 +429,11 @@ bool idMenuHandler_PDA::HandleAction( idWidgetAction & action, const idWidgetEve
 				return true;
 			}
 
-			idMenuWidget_NavBar * navBar = dynamic_cast< idMenuWidget_NavBar * >( GetChildFromIndex( PDA_WIDGET_NAV_BAR ) );
-			if ( navBar != NULL ) {
-				navBar->SetViewIndex( navBar->GetViewOffset() + index );
-				navBar->SetFocusIndex( index, true );
-				navBar->Update();
+			idMenuWidget_NavBar * pdaNavBarWidget = dynamic_cast< idMenuWidget_NavBar * >( GetChildFromIndex( PDA_WIDGET_NAV_BAR ) );
+			if ( pdaNavBarWidget != NULL ) {
+				pdaNavBarWidget->SetViewIndex( pdaNavBarWidget->GetViewOffset() + index );
+				pdaNavBarWidget->SetFocusIndex( index, true );
+				pdaNavBarWidget->Update();
 
 				if ( index < activeScreen ) {
 					nextScreen = index;
@@ -448,20 +448,20 @@ bool idMenuHandler_PDA::HandleAction( idWidgetAction & action, const idWidgetEve
 		case WIDGET_ACTION_SELECT_PDA_AUDIO: {
 			if ( activeScreen == PDA_AREA_USER_DATA ) {
 				int index = parms[0].ToInteger();
-				idMenuWidget_DynamicList * pdaList = dynamic_cast< idMenuWidget_DynamicList * >( GetChildFromIndex( PDA_WIDGET_PDA_LIST ) );
+				idMenuWidget_DynamicList * pdaListWidget = dynamic_cast< idMenuWidget_DynamicList * >( GetChildFromIndex( PDA_WIDGET_PDA_LIST ) );
 				
 				bool change = false;
-				if ( pdaList != NULL ) {
-					int pdaIndex = pdaList->GetViewIndex();
+				if ( pdaListWidget != NULL ) {
+					int pdaIndex = pdaListWidget->GetViewIndex();
 					change = PlayPDAAudioLog( pdaIndex, index );
 				}
 
 				if ( change ) {
 					if ( widget->GetParent() != NULL ) {
 						idMenuWidget_DynamicList * audioList = dynamic_cast< idMenuWidget_DynamicList * >( widget->GetParent() );
-						int index = parms[0].ToInteger();
+						int pdaItemIndex = parms[0].ToInteger();
 						if ( audioList != NULL ) {
-							audioList->SetFocusIndex( index );
+							audioList->SetFocusIndex( pdaItemIndex );
 						}
 					}
 				}
