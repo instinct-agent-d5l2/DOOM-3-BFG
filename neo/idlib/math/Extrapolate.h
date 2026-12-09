@@ -95,9 +95,9 @@ idExtrapolate::Init
 ====================
 */
 template< class type >
-ID_INLINE void idExtrapolate<type>::Init( const int startTime, const int duration, const type &startValue, const type &baseSpeed, const type &speed, const extrapolation_t extrapolationType ) {
+ID_INLINE void idExtrapolate<type>::Init( const int extrapolationStartTime, const int duration, const type &startValue, const type &baseSpeed, const type &speed, const extrapolation_t extrapolationType ) {
 	this->extrapolationType = extrapolationType;
-	this->startTime = startTime;
+	this->startTime = extrapolationStartTime;
 	this->duration = duration;
 	this->startValue = startValue;
 	this->baseSpeed = baseSpeed;
