@@ -48,10 +48,10 @@ void idMenuHandler_PDA::Update() {
 		if ( nextScreen == PDA_AREA_INVALID ) {
 			menuScreens[ activeScreen ]->HideScreen( static_cast<mainMenuTransition_t>(transition) );
 			
-			idMenuWidget_CommandBar * commandBarWidget = dynamic_cast< idMenuWidget_CommandBar * >( GetChildFromIndex( PDA_WIDGET_CMD_BAR ) );
-			if ( commandBarWidget != NULL ) {
-				commandBarWidget->ClearAllButtons();
-				commandBarWidget->Update();
+			idMenuWidget_CommandBar * pdaCommandBar = dynamic_cast< idMenuWidget_CommandBar * >( GetChildFromIndex( PDA_WIDGET_CMD_BAR ) );
+			if ( pdaCommandBar != NULL ) {
+				pdaCommandBar->ClearAllButtons();
+				pdaCommandBar->Update();
 			}
 
 			idSWFSpriteInstance * menu = gui->GetRootObject().GetNestedSprite( "navBar" );
