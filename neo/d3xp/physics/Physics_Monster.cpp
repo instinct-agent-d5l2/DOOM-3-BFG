@@ -89,31 +89,31 @@ idPhysics_Monster::SlideMove
 */
 monsterMoveResult_t idPhysics_Monster::SlideMove( idVec3 &start, idVec3 &velocity, const idVec3 &moveDelta ) {
 	int i;
-	trace_t tr;
+	trace_t moveTrace;
 	idVec3 move;
 
 	blockingEntity = NULL;
 	move = moveDelta;
 	for( i = 0; i < 3; i++ ) {
-		gameLocal.clip.Translation( tr, start, start + move, clipModel, clipModel->GetAxis(), clipMask, self );
+		gameLocal.clip.Translation( moveTrace, start, start + move, clipModel, clipModel->GetAxis(), clipMask, self );
 
-		start = tr.endpos;
+		start = moveTrace.endpos;
 
-		if ( tr.fraction == 1.0f ) {
+		if ( moveTrace.fraction == 1.0f ) {
 			if ( i > 0 ) {
 				return MM_SLIDING;
 			}
 			return MM_OK;
 		}
 
-		if ( tr.c.entityNum != ENTITYNUM_NONE ) {
-			assert( tr.c.entityNum < MAX_GENTITIES );
-			blockingEntity = gameLocal.entities[ tr.c.entityNum ];
+		if ( moveTrace.c.entityNum != ENTITYNUM_NONE ) {
+			assert( moveTrace.c.entityNum < MAX_GENTITIES );
+			blockingEntity = gameLocal.entities[ moveTrace.c.entityNum ];
 		} 
 		
 		// clip the movement delta and velocity
-		move.ProjectOntoPlane( tr.c.normal, OVERCLIP );
-		velocity.ProjectOntoPlane( tr.c.normal, OVERCLIP );
+		move.ProjectOntoPlane( moveTrace.c.normal, OVERCLIP );
+		velocity.ProjectOntoPlane( moveTrace.c.normal, OVERCLIP );
 	}
 
 	return MM_BLOCKED;
