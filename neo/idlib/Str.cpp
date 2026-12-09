@@ -749,21 +749,21 @@ bool idStr::Replace( const char *old, const char *nw ) {
 idStr::Mid
 ============
 */
-const char *idStr::Mid( int start, int len, idStr &result ) const {
+const char *idStr::Mid( int start, int midLength, idStr &result ) const {
 	int i;
 
 	result.Empty();
 
 	i = Length();
-	if ( i == 0 || len <= 0 || start >= i ) {
+	if ( i == 0 || midLength <= 0 || start >= i ) {
 		return NULL;
 	}
 
-	if ( start + len >= i ) {
-		len = i - start;
+	if ( start + midLength >= i ) {
+		midLength = i - start;
 	}
 
-	result.Append( &data[ start ], len );
+	result.Append( &data[ start ], midLength );
 	return result;
 }
 
