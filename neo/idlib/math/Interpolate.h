@@ -42,7 +42,7 @@ class idInterpolate {
 public:
 						idInterpolate();
 
-	void				Init( const int startTime, const int duration, const type &startValue, const type &endValue );
+	void				Init( const int newStartTime, const int newDuration, const type &newStartValue, const type &newEndValue );
 	void				SetStartTime( int time ) { this->startTime = time; }
 	void				SetDuration( int newDuration ) { this->duration = newDuration; }
 	void				SetStartValue( const type &newStartValue ) { this->startValue = newStartValue; }
@@ -82,11 +82,11 @@ idInterpolate::Init
 ====================
 */
 template< class type >
-ID_INLINE void idInterpolate<type>::Init( const int startTime, const int duration, const type &startValue, const type &endValue ) {
-	this->startTime = startTime;
-	this->duration = duration;
-	this->startValue = startValue;
-	this->endValue = endValue;
+ID_INLINE void idInterpolate<type>::Init( const int newStartTime, const int newDuration, const type &newStartValue, const type &newEndValue ) {
+	this->startTime = newStartTime;
+	this->duration = newDuration;
+	this->startValue = newStartValue;
+	this->endValue = newEndValue;
 }
 
 /*
