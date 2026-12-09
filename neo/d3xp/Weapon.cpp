@@ -654,7 +654,7 @@ void idWeapon::Restore( idRestoreGame *savefile ) {
 		savefile->ReadJoint( newParticle.joint );
 		savefile->ReadBool( newParticle.smoke );
 		if(newParticle.smoke) {
-			newParticle.particle = static_cast<const idDeclParticle *>( declManager->FindType( DECL_PARTICLE, particlename, false ) );
+			newParticle.particle = static_cast<const idDeclParticle *>( declManager->FindType( DECL_PARTICLE, newParticleName, false ) );
 		} else {
 			savefile->ReadObject(reinterpret_cast<idClass *&>(newParticle.emitter));
 		}
