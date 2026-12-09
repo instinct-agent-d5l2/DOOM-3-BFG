@@ -139,11 +139,11 @@ extern idPlane plane_origin;
 ID_INLINE idPlane::idPlane() {
 }
 
-ID_INLINE idPlane::idPlane( float a, float b, float c, float d ) {
-	this->a = a;
-	this->b = b;
-	this->c = c;
-	this->d = d;
+ID_INLINE idPlane::idPlane( float newA, float newB, float newC, float newD ) {
+	this->a = newA;
+	this->b = newB;
+	this->c = newC;
+	this->d = newD;
 }
 
 ID_INLINE idPlane::idPlane( const idVec3 &normal, const float dist ) {
