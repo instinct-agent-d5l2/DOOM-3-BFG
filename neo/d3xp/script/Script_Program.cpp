@@ -291,14 +291,14 @@ idTypeDef::AddFunctionParm
 Adds a new parameter for a function type.
 ================
 */
-void idTypeDef::AddFunctionParm( idTypeDef *parmtype, const char *name ) {
+void idTypeDef::AddFunctionParm( idTypeDef *parmtype, const char *parmName ) {
 	if ( type != ev_function ) {
 		throw idCompileError( "idTypeDef::AddFunctionParm : tried to add parameter on non-function type" );
 	}
 
 	parmTypes.Append( parmtype );
 	idStr &parmName = parmNames.Alloc();
-	parmName = name;
+	parmName = parmName;
 }
 
 /*
