@@ -82,7 +82,6 @@ typedef enum {
 
 #define OPERATION_SET 1
 
-#include <dxsdkver.h>
 
 #include <xaudio2.h>
 #include <xaudio2fx.h>
