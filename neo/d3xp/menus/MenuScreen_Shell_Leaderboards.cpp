@@ -904,8 +904,8 @@ idLBRowBlock * idLBCache::FindFreeRowBlock() {
 idLBCache::CallbackErrorToDisplayError
 ========================
 */
-leaderboardDisplayError_t idLBCache::CallbackErrorToDisplayError( leaderboardError_t errorCode ) {
-	switch ( errorCode ) {
+leaderboardDisplayError_t idLBCache::CallbackErrorToDisplayError( leaderboardError_t callbackError ) {
+	switch ( callbackError ) {
 	case LEADERBOARD_ERROR_NONE:
 		return LEADERBOARD_DISPLAY_ERROR_NONE;
 	default:
