@@ -41,11 +41,8 @@ If you have questions concerning this license or the applicable additional terms
 #undef StrCmpN
 #undef StrCmpNI
 #undef StrCmpI
-#include <atlbase.h>
-
-#include <comdef.h>
-#include <comutil.h>
 #include <Wbemidl.h>
+#include <wrl/client.h>
 
 #pragma comment (lib, "wbemuuid.lib")
 
@@ -139,49 +136,106 @@ returns in megabytes
 int Sys_GetVideoRam() {
 	unsigned int retSize = 64;
 
-	CComPtr<IWbemLocator> spLoc = NULL;
-	HRESULT hr = CoCreateInstance( CLSID_WbemLocator, 0, CLSCTX_SERVER, IID_IWbemLocator, ( LPVOID * ) &spLoc );
-	if ( hr != S_OK || spLoc == NULL ) {
+	Microsoft::WRL::ComPtr<IWbemLocator> spLoc;
+	HRESULT hr = CoCreateInstance(
+		CLSID_WbemLocator,
+		NULL,
+		CLSCTX_SERVER,
+		IID_PPV_ARGS( spLoc.GetAddressOf() )
+	);
+	if ( FAILED( hr ) || spLoc == NULL ) {
 		return retSize;
 	}
 
-	CComBSTR bstrNamespace( _T( "\\\\.\\root\\CIMV2" ) );
-	CComPtr<IWbemServices> spServices;
+	BSTR bstrNamespace = SysAllocString( L"\\\\.\\root\\CIMV2" );
+	if ( bstrNamespace == NULL ) {
+		return retSize;
+	}
+
+	Microsoft::WRL::ComPtr<IWbemServices> spServices;
 
 	// Connect to CIM
-	hr = spLoc->ConnectServer( bstrNamespace, NULL, NULL, 0, NULL, 0, 0, &spServices );
+	hr = spLoc->ConnectServer(
+		bstrNamespace,
+		NULL,
+		NULL,
+		0,
+		NULL,
+		0,
+		0,
+		spServices.GetAddressOf()
+	);
+	SysFreeString( bstrNamespace );
+
 	if ( hr != WBEM_S_NO_ERROR ) {
 		return retSize;
 	}
 
-	// Switch the security level to IMPERSONATE so that provider will grant access to system-level objects.  
-	hr = CoSetProxyBlanket( spServices, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE, NULL, RPC_C_AUTHN_LEVEL_CALL, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE );
-	if ( hr != S_OK ) {
+	// Switch the security level to IMPERSONATE so that provider will grant access to system-level objects.
+	hr = CoSetProxyBlanket(
+		spServices.Get(),
+		RPC_C_AUTHN_WINNT,
+		RPC_C_AUTHZ_NONE,
+		NULL,
+		RPC_C_AUTHN_LEVEL_CALL,
+		RPC_C_IMP_LEVEL_IMPERSONATE,
+		NULL,
+		EOAC_NONE
+	);
+	if ( FAILED( hr ) ) {
 		return retSize;
 	}
 
-	// Get the vid controller
-	CComPtr<IEnumWbemClassObject> spEnumInst = NULL;
-	hr = spServices->CreateInstanceEnum( CComBSTR( "Win32_VideoController" ), WBEM_FLAG_SHALLOW, NULL, &spEnumInst ); 
+	// Get the video controller
+	BSTR bstrClassName = SysAllocString( L"Win32_VideoController" );
+	if ( bstrClassName == NULL ) {
+		return retSize;
+	}
+
+	Microsoft::WRL::ComPtr<IEnumWbemClassObject> spEnumInst;
+	hr = spServices->CreateInstanceEnum(
+		bstrClassName,
+		WBEM_FLAG_SHALLOW,
+		NULL,
+		spEnumInst.GetAddressOf()
+	);
+	SysFreeString( bstrClassName );
+
 	if ( hr != WBEM_S_NO_ERROR || spEnumInst == NULL ) {
 		return retSize;
 	}
 
 	ULONG uNumOfInstances = 0;
-	CComPtr<IWbemClassObject> spInstance = NULL;
-	hr = spEnumInst->Next( 10000, 1, &spInstance, &uNumOfInstances );
+	Microsoft::WRL::ComPtr<IWbemClassObject> spInstance;
 
-	if ( hr == S_OK && spInstance ) {
+	hr = spEnumInst->Next(
+		10000,
+		1,
+		spInstance.GetAddressOf(),
+		&uNumOfInstances
+	);
+
+	if ( hr == S_OK && spInstance != NULL ) {
 		// Get properties from the object
-		CComVariant varSize;
-		hr = spInstance->Get( CComBSTR( _T( "AdapterRAM" ) ), 0, &varSize, 0, 0 );
-		if ( hr == S_OK ) {
-			retSize = varSize.intVal / ( 1024 * 1024 );
-			if ( retSize == 0 ) {
-				retSize = 64;
+		VARIANT varSize;
+		VariantInit( &varSize );
+
+		BSTR bstrProperty = SysAllocString( L"AdapterRAM" );
+		if ( bstrProperty != NULL ) {
+			hr = spInstance->Get( bstrProperty, 0, &varSize, NULL, NULL );
+			SysFreeString( bstrProperty );
+
+			if ( hr == S_OK && varSize.vt == VT_I4 ) {
+				retSize = varSize.intVal / ( 1024 * 1024 );
+				if ( retSize == 0 ) {
+					retSize = 64;
+				}
 			}
 		}
+
+		VariantClear( &varSize );
 	}
+
 	return retSize;
 }
 
