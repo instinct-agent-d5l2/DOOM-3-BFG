@@ -86,7 +86,6 @@ typedef enum {
 #include <xaudio2.h>
 #include <xaudio2fx.h>
 #include <X3DAudio.h>
-#include <xma2defs.h>
 #include "XAudio2/XA2_SoundSample.h"
 #include "XAudio2/XA2_SoundVoice.h"
 #include "XAudio2/XA2_SoundHardware.h"
