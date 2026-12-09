@@ -323,11 +323,11 @@ void idClipModel::LoadModel( const idTraceModel &trm, bool persistantThroughSave
 idClipModel::LoadModel
 ================
 */
-void idClipModel::LoadModel( const int renderModelHandle ) {
+void idClipModel::LoadModel( const int newRenderModelHandle ) {
 	collisionModelHandle = 0;
-	this->renderModelHandle = renderModelHandle;
-	if ( renderModelHandle != -1 ) {
-		const renderEntity_t *renderEntity = gameRenderWorld->GetRenderEntity( renderModelHandle );
+	this->renderModelHandle = newRenderModelHandle;
+	if ( newRenderModelHandle != -1 ) {
+		const renderEntity_t *renderEntity = gameRenderWorld->GetRenderEntity( newRenderModelHandle );
 		if ( renderEntity ) {
 			bounds = renderEntity->bounds;
 		}
