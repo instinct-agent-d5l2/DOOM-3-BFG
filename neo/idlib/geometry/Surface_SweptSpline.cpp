@@ -46,11 +46,11 @@ void idSurface_SweptSpline::SetSpline( idCurve_Spline<idVec4> *newSpline ) {
 idSurface_SweptSpline::SetSweptSpline
 ====================
 */
-void idSurface_SweptSpline::SetSweptSpline( idCurve_Spline<idVec4> *sweptSpline ) {
+void idSurface_SweptSpline::SetSweptSpline( idCurve_Spline<idVec4> *newSweptSpline ) {
 	if ( this->sweptSpline ) {
 		delete this->sweptSpline;
 	}
-	this->sweptSpline = sweptSpline;
+	this->sweptSpline = newSweptSpline;
 }
 
 /*
