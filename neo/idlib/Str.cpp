@@ -772,20 +772,20 @@ const char *idStr::Mid( int start, int midLength, idStr &result ) const {
 idStr::Mid
 ============
 */
-idStr idStr::Mid( int start, int len ) const {
+idStr idStr::Mid( int start, int substringLength ) const {
 	int i;
 	idStr result;
 
 	i = Length();
-	if ( i == 0 || len <= 0 || start >= i ) {
+	if ( i == 0 || substringLength <= 0 || start >= i ) {
 		return result;
 	}
 
-	if ( start + len >= i ) {
-		len = i - start;
+	if ( start + substringLength >= i ) {
+		substringLength = i - start;
 	}
 
-	result.Append( &data[ start ], len );
+	result.Append( &data[ start ], substringLength );
 	return result;
 }
 
