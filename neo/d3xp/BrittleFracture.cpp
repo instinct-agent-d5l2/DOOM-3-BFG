@@ -324,7 +324,7 @@ void idBrittleFracture::RemoveShard( int index ) {
 idBrittleFracture::UpdateRenderEntity
 ================
 */
-bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *renderEntity, const renderView_t *renderView ) const {
+bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *outRenderEntity, const renderView_t *renderView ) const {
 	int i, j, k, n, msec, numTris, numDecalTris;
 	float fade;
 	dword packedColor;
@@ -364,11 +364,11 @@ bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *renderEntity, const 
 	}
 
 	// FIXME: re-use model surfaces
-	renderEntity->hModel->InitEmpty( brittleFracture_SnapshotName );
+	outRenderEntity->hModel->InitEmpty( brittleFracture_SnapshotName );
 
 	// allocate triangle surfaces for the fractures and decals
-	tris = renderEntity->hModel->AllocSurfaceTriangles( numTris * 3, material->ShouldCreateBackSides() ? numTris * 6 : numTris * 3 );
-	decalTris = renderEntity->hModel->AllocSurfaceTriangles( numDecalTris * 3, decalMaterial->ShouldCreateBackSides() ? numDecalTris * 6 : numDecalTris * 3 );
+	tris = outRenderEntity->hModel->AllocSurfaceTriangles( numTris * 3, material->ShouldCreateBackSides() ? numTris * 6 : numTris * 3 );
+	decalTris = outRenderEntity->hModel->AllocSurfaceTriangles( numDecalTris * 3, decalMaterial->ShouldCreateBackSides() ? numDecalTris * 6 : numDecalTris * 3 );
 
 	for ( i = 0; i < shards.Num(); i++ ) {
 		const idVec3 &origin = shards[i]->clipModel->GetOrigin();
@@ -382,9 +382,9 @@ bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *renderEntity, const 
 			}
 		}
 
-		packedColor = PackColor( idVec4( renderEntity->shaderParms[ SHADERPARM_RED ] * fade,
-										renderEntity->shaderParms[ SHADERPARM_GREEN ] * fade,
-                                        renderEntity->shaderParms[ SHADERPARM_BLUE ] * fade,
+		packedColor = PackColor( idVec4( outRenderEntity->shaderParms[ SHADERPARM_RED ] * fade,
+										outRenderEntity->shaderParms[ SHADERPARM_GREEN ] * fade,
+                                        outRenderEntity->shaderParms[ SHADERPARM_BLUE ] * fade,
 										fade ) );
 
 		const idWinding &winding = shards[i]->winding;
@@ -489,13 +489,13 @@ bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *renderEntity, const 
 	surface.shader = material;
 	surface.id = 0;
 	surface.geometry = tris;
-	renderEntity->hModel->AddSurface( surface );
+	outRenderEntity->hModel->AddSurface( surface );
 
 	memset( &surface, 0, sizeof( surface ) );
 	surface.shader = decalMaterial;
 	surface.id = 1;
 	surface.geometry = decalTris;
-	renderEntity->hModel->AddSurface( surface );
+	outRenderEntity->hModel->AddSurface( surface );
 
 	return true;
 }
