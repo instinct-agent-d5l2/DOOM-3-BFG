@@ -791,8 +791,8 @@ void idAI::Event_RandomPath() {
 idAI::Event_BeginAttack
 =====================
 */
-void idAI::Event_BeginAttack( const char *name ) {
-	BeginAttack( name );
+void idAI::Event_BeginAttack( const char *eventNameArg ) {
+	BeginAttack( eventNameArg );
 }
 
 /*
@@ -1444,12 +1444,12 @@ void idAI::Event_GetTalkTarget() {
 idAI::Event_SetTalkState
 ================
 */
-void idAI::Event_SetTalkState( int state ) {
-	if ( ( state < 0 ) || ( state >= NUM_TALK_STATES ) ) {
-		gameLocal.Error( "Invalid talk state (%d)", state );
+void idAI::Event_SetTalkState( int newState ) {
+	if ( ( newState < 0 ) || ( newState >= NUM_TALK_STATES ) ) {
+		gameLocal.Error( "Invalid talk state (%d)", newState );
 	}
 
-	talk_state = static_cast<talkState_t>( state );
+	talk_state = static_cast<talkState_t>( newState );
 }
 
 /*
@@ -1544,7 +1544,7 @@ idAI::Event_CanHitEnemy
 =====================
 */
 void idAI::Event_CanHitEnemy() {
-	trace_t	tr;
+	trace_t	eventTrace;
 	idEntity *hit;
 
 	idActor *enemyEnt = enemy.GetEntity();
@@ -1569,11 +1569,11 @@ void idAI::Event_CanHitEnemy() {
 	dir = toPos - eye;
 	dir.Normalize();
 	toPos = eye + dir * MAX_WORLD_SIZE;
-	gameLocal.clip.TracePoint( tr, eye, toPos, MASK_SHOT_BOUNDINGBOX, this );
-	hit = gameLocal.GetTraceEntity( tr );
-	if ( tr.fraction >= 1.0f || ( hit == enemyEnt ) ) {
+	gameLocal.clip.TracePoint( eventTrace, eye, toPos, MASK_SHOT_BOUNDINGBOX, this );
+	hit = gameLocal.GetTraceEntity( eventTrace );
+	if ( eventTrace.fraction >= 1.0f || ( hit == enemyEnt ) ) {
 		lastHitCheckResult = true;
-	} else if ( ( tr.fraction < 1.0f ) && ( hit->IsType( idAI::Type ) ) && 
+	} else if ( ( eventTrace.fraction < 1.0f ) && ( hit->IsType( idAI::Type ) ) && 
 		( static_cast<idAI *>( hit )->team != team ) ) {
 		lastHitCheckResult = true;
 	} else {
@@ -1595,7 +1595,7 @@ void idAI::Event_CanHitEnemyFromAnim( const char *animname ) {
 	idVec3	fromPos;
 	idMat3	axis;
 	idVec3	start;
-	trace_t	tr;
+	trace_t	eventTrace;
 	float	distance;
 
 	idActor *enemyEnt = enemy.GetEntity();
@@ -1645,8 +1645,8 @@ void idAI::Event_CanHitEnemyFromAnim( const char *animname ) {
 		start = ownerBounds.GetCenter();
 	}
 
-	gameLocal.clip.Translation( tr, start, fromPos, projectileClipModel, mat3_identity, MASK_SHOT_RENDERMODEL, this );
-	fromPos = tr.endpos;
+	gameLocal.clip.Translation( eventTrace, start, fromPos, projectileClipModel, mat3_identity, MASK_SHOT_RENDERMODEL, this );
+	fromPos = eventTrace.endpos;
 
 	if ( GetAimDir( fromPos, enemy.GetEntity(), this, dir ) ) {
 		idThread::ReturnInt( true );
@@ -1661,7 +1661,7 @@ idAI::Event_CanHitEnemyFromJoint
 =====================
 */
 void idAI::Event_CanHitEnemyFromJoint( const char *jointname ) {
-	trace_t	tr;
+	trace_t	eventTrace;
 	idVec3	muzzle;
 	idMat3	axis;
 	idVec3	start;
@@ -1710,11 +1710,11 @@ void idAI::Event_CanHitEnemyFromJoint( const char *jointname ) {
 		start = ownerBounds.GetCenter();
 	}
 
-	gameLocal.clip.Translation( tr, start, muzzle, projectileClipModel, mat3_identity, MASK_SHOT_BOUNDINGBOX, this );
-	muzzle = tr.endpos;
+	gameLocal.clip.Translation( eventTrace, start, muzzle, projectileClipModel, mat3_identity, MASK_SHOT_BOUNDINGBOX, this );
+	muzzle = eventTrace.endpos;
 
-	gameLocal.clip.Translation( tr, muzzle, toPos, projectileClipModel, mat3_identity, MASK_SHOT_BOUNDINGBOX, this );
-	if ( tr.fraction >= 1.0f || ( gameLocal.GetTraceEntity( tr ) == enemyEnt ) ) {
+	gameLocal.clip.Translation( eventTrace, muzzle, toPos, projectileClipModel, mat3_identity, MASK_SHOT_BOUNDINGBOX, this );
+	if ( eventTrace.fraction >= 1.0f || ( gameLocal.GetTraceEntity( eventTrace ) == enemyEnt ) ) {
 		lastHitCheckResult = true;
 	} else {
 		lastHitCheckResult = false;
@@ -2442,17 +2442,17 @@ idAI::Event_ThrowAF
 */
 void idAI::Event_ThrowAF() {
 	idEntity *ent;
-	idEntity *af = NULL;
+	idEntity *afObject = NULL;
 
 	for ( ent = GetNextTeamEntity(); ent != NULL; ent = ent->GetNextTeamEntity() ) {
 		if ( ent->GetBindMaster() == this && ent->IsType( idAFEntity_Base::Type ) ) {
-			af = ent;
+			afObject = ent;
 			break;
 		}
 	}
-	if ( af ) {
-		af->Unbind();
-		af->PostEventMS( &EV_SetOwner, 200, NULL );
+	if ( afObject ) {
+		afObject->Unbind();
+		afObject->PostEventMS( &EV_SetOwner, 200, NULL );
 	}
 }
 
@@ -2883,17 +2883,17 @@ void idAI::Event_TriggerFX( const char* joint, const char* fx ) {
 	TriggerFX(joint, fx);
 }
 
-void idAI::Event_StartEmitter( const char* name, const char* joint, const char* particle ) {
-	idEntity *ent = StartEmitter(name, joint, particle);
+void idAI::Event_StartEmitter( const char* eventNameArg, const char* joint, const char* particle ) {
+	idEntity *ent = StartEmitter(eventNameArg, joint, particle);
 	idThread::ReturnEntity(ent);
 }
 
-void idAI::Event_GetEmitter( const char* name ) {
-	idThread::ReturnEntity(GetEmitter(name));
+void idAI::Event_GetEmitter( const char* eventNameArg ) {
+	idThread::ReturnEntity(GetEmitter(eventNameArg));
 }
 
-void idAI::Event_StopEmitter( const char* name ) {
-	StopEmitter(name);
+void idAI::Event_StopEmitter( const char* eventNameArg ) {
+	StopEmitter(eventNameArg);
 }
 
 
@@ -2904,7 +2904,7 @@ idAI::Event_LaunchHomingMissile
 */
 void idAI::Event_LaunchHomingMissile() {
 	idVec3		start;
-	trace_t		tr;
+	trace_t		eventTrace;
 	idBounds	projBounds;
 	const idClipModel *projClip;
 	idMat3		axis;
@@ -2916,14 +2916,14 @@ void idAI::Event_LaunchHomingMissile() {
 		return;
 	}
 
-	idActor *enemy = GetEnemy();
-	if ( enemy == NULL ) {
+	idActor *enemyEntity = GetEnemy();
+	if ( enemyEntity == NULL ) {
 		idThread::ReturnEntity( NULL );
 		return;
 	}
 
 	idVec3 org = GetPhysics()->GetOrigin() + idVec3( 0.0f, 0.0f, 250.0f );
-	idVec3 goal = enemy->GetPhysics()->GetOrigin();
+	idVec3 goal = enemyEntity->GetPhysics()->GetOrigin();
 	homingMissileGoal = goal;
 
 //	axis = ( goal - org ).ToMat3();
@@ -2931,7 +2931,7 @@ void idAI::Event_LaunchHomingMissile() {
 	if ( !projectile.GetEntity() ) {
 		idHomingProjectile *homing = ( idHomingProjectile * ) CreateProjectile( org, idVec3( 0.0f, 0.0f, 1.0f ) );
 		if ( homing != NULL ) {
-			homing->SetEnemy( enemy );
+			homing->SetEnemy( enemyEntity );
 			homing->SetSeekPos( homingMissileGoal );
 		}
 	}
@@ -2955,7 +2955,7 @@ void idAI::Event_LaunchHomingMissile() {
 		start = ownerBounds.GetCenter();
 	}
 
-	gameLocal.clip.Translation( tr, start, org, projClip, projClip->GetAxis(), MASK_SHOT_RENDERMODEL, this );
+	gameLocal.clip.Translation( eventTrace, start, org, projClip, projClip->GetAxis(), MASK_SHOT_RENDERMODEL, this );
 
 	// launch the projectile
 	idThread::ReturnEntity( projectile.GetEntity() );
@@ -2965,7 +2965,7 @@ void idAI::Event_LaunchHomingMissile() {
 	projectile.GetEntity()->Launch( org, ang.ToForward(), vec3_origin );
 	projectile = NULL;
 
-	TriggerWeaponEffects( tr.endpos );
+	TriggerWeaponEffects( eventTrace.endpos );
 
 	lastAttackTime = gameLocal.time;
 }
@@ -2976,11 +2976,11 @@ idAI::Event_SetHomingMissileGoal
 =====================
 */
 void idAI::Event_SetHomingMissileGoal() {
-	idActor *enemy = GetEnemy();
-	if ( enemy == NULL ) {
+	idActor *enemyEntity = GetEnemy();
+	if ( enemyEntity == NULL ) {
 		idThread::ReturnEntity( NULL );
 		return;
 	}
 
-	homingMissileGoal = enemy->GetPhysics()->GetOrigin();
+	homingMissileGoal = enemyEntity->GetPhysics()->GetOrigin();
 }
