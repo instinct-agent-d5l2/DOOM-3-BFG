@@ -283,11 +283,11 @@ void idAFAttachment::Spawn() {
 idAFAttachment::SetBody
 =====================
 */
-void idAFAttachment::SetBody( idEntity *bodyEnt, const char *model, jointHandle_t attachJoint ) {
+void idAFAttachment::SetBody( idEntity *bodyEnt, const char *model, jointHandle_t jointHandleArg ) {
 	bool bleed;
 
 	body = bodyEnt;
-	this->attachJoint = attachJoint;
+	this->attachJoint = jointHandleArg;
 	SetModel( model );
 	fl.takedamage = true;
 
