@@ -288,27 +288,27 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 
 		// sort the weights and take the four largest
 		int	weights[256];
-		const int numWeights = numWeightsForVertex[ i ];
-		for ( int j = 0; j < numWeights; j++ ) {
+		const int vertexNumWeights = numWeightsForVertex[ i ];
+		for ( int j = 0; j < vertexNumWeights; j++ ) {
 			weights[j] = firstWeightForVertex[i] + j;
 		}
 		// bubble sort
-		for ( int j = 0; j < numWeights; j++ ) {
-			for ( int k = 0; k < numWeights - 1 - j; k++ ) {
+		for ( int j = 0; j < vertexNumWeights; j++ ) {
+			for ( int k = 0; k < vertexNumWeights - 1 - j; k++ ) {
 				if ( tempWeights[weights[k]].jointWeight < tempWeights[weights[k+1]].jointWeight ) {
 					SwapValues( weights[k], weights[k+1] );
 				}
 			}
 		}
 
-		if ( numWeights > maxWeightsPerVert ) {
-			maxWeightsPerVert = numWeights;
+		if ( vertexNumWeights > maxWeightsPerVert ) {
+			maxWeightsPerVert = vertexNumWeights;
 		}
 
-		const int usedWeights = Min( MAX_VERTEX_WEIGHTS, numWeights );
+		const int usedWeights = Min( MAX_VERTEX_WEIGHTS, vertexNumWeights );
 
 		float totalWeight = 0;
-		for ( int j = 0; j < numWeights; j++ ) {
+		for ( int j = 0; j < vertexNumWeights; j++ ) {
 			totalWeight += tempWeights[weights[j]].jointWeight;
 		}
 		assert( totalWeight > 0.999f && totalWeight < 1.001f );
@@ -593,7 +593,7 @@ int idMD5Mesh::NearestJoint( int a, int b, int c ) const {
 idRenderModelMD5::ParseJoint
 ====================
 */
-void idRenderModelMD5::ParseJoint( idLexer &parser, idMD5Joint *joint, idJointQuat *defaultPose ) {
+void idRenderModelMD5::ParseJoint( idLexer &parser, idMD5Joint *joint, idJointQuat *jointDefaultPose ) {
 	//
 	// parse name
 	//
@@ -617,9 +617,9 @@ void idRenderModelMD5::ParseJoint( idLexer &parser, idMD5Joint *joint, idJointQu
 	//
 	// parse default pose
 	//
-	parser.Parse1DMatrix( 3, defaultPose->t.ToFloatPtr() );
-	parser.Parse1DMatrix( 3, defaultPose->q.ToFloatPtr() );
-	defaultPose->q.w = defaultPose->q.CalcW();
+	parser.Parse1DMatrix( 3, jointDefaultPose->t.ToFloatPtr() );
+	parser.Parse1DMatrix( 3, jointDefaultPose->q.ToFloatPtr() );
+	jointDefaultPose->q.w = jointDefaultPose->q.CalcW();
 }
 
 /*
@@ -699,7 +699,6 @@ bool idRenderModelMD5::LoadBinaryModel( idFile * file, const ID_TIME_T sourceTim
 		meshes[i].meshJoints = (byte *) Mem_Alloc( meshes[i].numMeshJoints * sizeof( meshes[i].meshJoints[0] ), TAG_MODEL );
 		file->ReadBigArray( meshes[i].meshJoints, meshes[i].numMeshJoints );
 		file->ReadBig( meshes[i].maxJointVertDist );
-
 		meshes[i].deformInfo = (deformInfo_t *)R_ClearedStaticAlloc( sizeof( deformInfo_t ) );
 		deformInfo_t & deform = *meshes[i].deformInfo;
 
@@ -1064,12 +1063,12 @@ void idRenderModelMD5::DrawJoints( const renderEntity_t *ent, const viewDef_t *v
 		common->RW()->DebugLine( colorBlue,	pos, pos + joint->ToMat3()[ 2 ] * 2.0f * ent->axis );
 	}
 
-	idBounds bounds;
+	idBounds jointBounds;
 
-	bounds.FromTransformedBounds( ent->bounds, vec3_zero, ent->axis );
-	common->RW()->DebugBounds( colorMagenta, bounds, ent->origin );
+	jointBounds.FromTransformedBounds( ent->bounds, vec3_zero, ent->axis );
+	common->RW()->DebugBounds( colorMagenta, jointBounds, ent->origin );
 
-	if ( ( r_jointNameScale.GetFloat() != 0.0f ) && ( bounds.Expand( 128.0f ).ContainsPoint( view->renderView.vieworg - ent->origin ) ) ) {
+	if ( ( r_jointNameScale.GetFloat() != 0.0f ) && ( jointBounds.Expand( 128.0f ).ContainsPoint( view->renderView.vieworg - ent->origin ) ) ) {
 		idVec3	offset( 0, 0, r_jointNameOffset.GetFloat() );
 		float	scale;
 
@@ -1090,13 +1089,15 @@ TransformJoints
 */
 static void TransformJoints( idJointMat *__restrict outJoints, const int numJoints, const idJointMat *__restrict inJoints1, const idJointMat *__restrict inJoints2 ) {
 
-	float * outFloats = outJoints->ToFloatPtr();
+	#ifdef ID_WIN_X86_SSE2_INTRIN
+float * outFloats = outJoints->ToFloatPtr();
 	const float * inFloats1 = inJoints1->ToFloatPtr();
 	const float * inFloats2 = inJoints2->ToFloatPtr();
 
 	assert_16_byte_aligned( outFloats );
 	assert_16_byte_aligned( inFloats1 );
 	assert_16_byte_aligned( inFloats2 );
+#endif
 
 #ifdef ID_WIN_X86_SSE2_INTRIN
 
@@ -1137,7 +1138,6 @@ static void TransformJoints( idJointMat *__restrict outJoints, const int numJoin
 		__m128 ra1 = _mm_add_ps( tj1, _mm_mul_ps( ta1, m2a1 ) );
 		__m128 rd1 = _mm_add_ps( tk1, _mm_mul_ps( td1, m2a1 ) );
 		__m128 rg1 = _mm_add_ps( tl1, _mm_mul_ps( tg1, m2a1 ) );
-
 		__m128 tb0 = _mm_splat_ps( m1a0, 1 );
 		__m128 te0 = _mm_splat_ps( m1b0, 1 );
 		__m128 th0 = _mm_splat_ps( m1c0, 1 );
@@ -1237,14 +1237,14 @@ idRenderModel *idRenderModelMD5::InstantiateDynamicModel( const struct renderEnt
 	}
 
 	// update the GPU joints array
-	const int numInvertedJoints = SIMD_ROUND_JOINTS( joints.Num() );
+	const int roundedJointCount = SIMD_ROUND_JOINTS( joints.Num() );
 	if ( staticModel->jointsInverted == NULL ) {
-		staticModel->numInvertedJoints = numInvertedJoints;
+		staticModel->numInvertedJoints = roundedJointCount;
 		const int alignment = glConfig.uniformBufferOffsetAlignment;
-		staticModel->jointsInverted = (idJointMat *)Mem_ClearedAlloc( ALIGN( numInvertedJoints * sizeof( idJointMat ), alignment ), TAG_JOINTMAT );
+		staticModel->jointsInverted = (idJointMat *)Mem_ClearedAlloc( ALIGN( roundedJointCount * sizeof( idJointMat ), alignment ), TAG_JOINTMAT );
 		staticModel->jointsInvertedBuffer = 0;
 	} else {
-		assert( staticModel->numInvertedJoints == numInvertedJoints );
+		assert( staticModel->numInvertedJoints == roundedJointCount );
 	}
 
 	TransformJoints( staticModel->jointsInverted, joints.Num(), ent->joints, invertedDefaultPose.Ptr() );
@@ -1330,10 +1330,10 @@ const idJointQuat *idRenderModelMD5::GetDefaultPose() const {
 idRenderModelMD5::GetJointHandle
 ====================
 */
-jointHandle_t idRenderModelMD5::GetJointHandle( const char *name ) const {
+jointHandle_t idRenderModelMD5::GetJointHandle( const char *jointName ) const {
 	const idMD5Joint *joint = joints.Ptr();
 	for ( int i = 0; i < joints.Num(); i++, joint++ ) {
-		if ( idStr::Icmp( joint->name.c_str(), name ) == 0 ) {
+		if ( idStr::Icmp( joint->name.c_str(), jointName ) == 0 ) {
 			return ( jointHandle_t )i;
 		}
 	}
