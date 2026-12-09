@@ -217,7 +217,7 @@ idEntity *idProjectile::GetOwner() const {
 idProjectile::Create
 ================
 */
-void idProjectile::Create( idEntity *owner, const idVec3 &start, const idVec3 &dir ) {
+void idProjectile::Create( idEntity *newOwner, const idVec3 &start, const idVec3 &dir ) {
 	idDict		args;
 	idStr		shaderName;
 	idVec3		light_color;
@@ -236,9 +236,9 @@ void idProjectile::Create( idEntity *owner, const idVec3 &start, const idVec3 &d
 	physicsObj.SetOrigin( start );
 	physicsObj.SetAxis( axis );
 
-	physicsObj.GetClipModel()->SetOwner( owner );
+	physicsObj.GetClipModel()->SetOwner( newOwner );
 
-	this->owner = owner;
+	this->owner = newOwner;
 
 	memset( &renderLight, 0, sizeof( renderLight ) );
 	shaderName = spawnArgs.GetString( "mtr_light_shader" );
@@ -1114,9 +1114,9 @@ void idProjectile::Explode( const trace_t &collision, idEntity *ignore ) {
 					return;
 				}
 
-				idDebris *debris = static_cast<idDebris *>(ent);
-				debris->Create( owner.GetEntity(), physicsObj.GetOrigin(), dir.ToMat3() );
-				debris->Launch();
+				idDebris *newDebris = static_cast<idDebris *>(ent);
+				newDebris->Create( owner.GetEntity(), physicsObj.GetOrigin(), dir.ToMat3() );
+				newDebris->Launch();
 			}
 		}
 		debris = gameLocal.FindEntityDefDict( "projectile_shrapnel", false );
@@ -1136,9 +1136,9 @@ void idProjectile::Explode( const trace_t &collision, idEntity *ignore ) {
 					break;
 				}
 
-				idDebris *debris = static_cast<idDebris *>(ent);
-				debris->Create( owner.GetEntity(), physicsObj.GetOrigin(), dir.ToMat3() );
-				debris->Launch();
+				idDebris *newDebris = static_cast<idDebris *>(ent);
+				newDebris->Create( owner.GetEntity(), physicsObj.GetOrigin(), dir.ToMat3() );
+				newDebris->Launch();
 			}
 		}
 	}
@@ -1270,8 +1270,8 @@ int idProjectile::GetProjectileState() {
 idProjectile::Event_CreateProjectile
 ================
 */
-void idProjectile::Event_CreateProjectile( idEntity *owner, const idVec3 &start, const idVec3 &dir ) {
-	Create(owner, start, dir);
+void idProjectile::Event_CreateProjectile( idEntity *newOwner, const idVec3 &start, const idVec3 &dir ) {
+	Create(newOwner, start, dir);
 }
 
 /*
@@ -1731,13 +1731,13 @@ void idGuidedProjectile::Launch( const idVec3 &start, const idVec3 &dir, const i
 		if ( owner.GetEntity()->IsType( idAI::Type ) ) {
 			enemy = static_cast<idAI *>( owner.GetEntity() )->GetEnemy();
 		} else if ( owner.GetEntity()->IsType( idPlayer::Type ) ) {
-			trace_t tr;
+			trace_t newTrace;
 			idPlayer *player = static_cast<idPlayer*>( owner.GetEntity() );
-			idVec3 start = player->GetEyePosition();
-			idVec3 end = start + player->viewAxis[0] * 1000.0f;
-			gameLocal.clip.TracePoint( tr, start, end, MASK_SHOT_RENDERMODEL | CONTENTS_BODY, owner.GetEntity() );
-			if ( tr.fraction < 1.0f ) {
-				enemy = gameLocal.GetTraceEntity( tr );
+			idVec3 eyePosition = player->GetEyePosition();
+			idVec3 end = eyePosition + player->viewAxis[0] * 1000.0f;
+			gameLocal.clip.TracePoint( newTrace, eyePosition, end, MASK_SHOT_RENDERMODEL | CONTENTS_BODY, owner.GetEntity() );
+			if ( newTrace.fraction < 1.0f ) {
+				enemy = gameLocal.GetTraceEntity( newTrace );
 			} 
 			// ignore actors on the player's team
 			if ( enemy.GetEntity() == NULL || !enemy.GetEntity()->IsType( idActor::Type ) || ( static_cast<idActor *>( enemy.GetEntity() )->team == player->team ) ) {
