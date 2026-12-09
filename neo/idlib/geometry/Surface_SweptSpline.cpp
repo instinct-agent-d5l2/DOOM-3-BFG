@@ -34,11 +34,11 @@ If you have questions concerning this license or the applicable additional terms
 idSurface_SweptSpline::SetSpline
 ====================
 */
-void idSurface_SweptSpline::SetSpline( idCurve_Spline<idVec4> *spline ) {
+void idSurface_SweptSpline::SetSpline( idCurve_Spline<idVec4> *newSpline ) {
 	if ( this->spline ) {
 		delete this->spline;
 	}
-	this->spline = spline;
+	this->spline = newSpline;
 }
 
 /*
