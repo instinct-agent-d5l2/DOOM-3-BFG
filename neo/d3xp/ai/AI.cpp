@@ -160,13 +160,13 @@ idAASFindCover::TestArea
 bool idAASFindCover::TestArea( const idAAS *aas, int areaNum ) {
 	idVec3	areaCenter;
 	int		numPVSAreas;
-	int		PVSAreas[ idEntity::MAX_PVS_AREAS ];
+	int		pvsAreas[ idEntity::MAX_PVS_AREAS ];
 
 	areaCenter = aas->AreaCenter( areaNum );
 	areaCenter[ 2 ] += 1.0f;
 
-	numPVSAreas = gameLocal.pvs.GetPVSAreas( idBounds( areaCenter ).Expand( 16.0f ), PVSAreas, idEntity::MAX_PVS_AREAS );
-	if ( !gameLocal.pvs.InCurrentPVS( hidePVS, PVSAreas, numPVSAreas ) ) {
+	numPVSAreas = gameLocal.pvs.GetPVSAreas( idBounds( areaCenter ).Expand( 16.0f ), pvsAreas, idEntity::MAX_PVS_AREAS );
+	if ( !gameLocal.pvs.InCurrentPVS( hidePVS, pvsAreas, numPVSAreas ) ) {
 		return true;
 	}
 
