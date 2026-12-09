@@ -402,8 +402,8 @@ void Cmd_Give_f( const idCmdArgs &args ) {
 		} else if ( idStr::Icmp( args.Argv(2), "all" ) == 0 ) {
 			// Give the personal PDA first
 			player->GivePDA( NULL, NULL );
-			for ( int i = 0; i < declManager->GetNumDecls( DECL_PDA ); i++ ) {
-				player->GivePDA( static_cast<const idDeclPDA *>( declManager->DeclByIndex( DECL_PDA, i ) ), NULL );
+			for ( int commandIndex = 0; commandIndex < declManager->GetNumDecls( DECL_PDA ); commandIndex++ ) {
+				player->GivePDA( static_cast<const idDeclPDA *>( declManager->DeclByIndex( DECL_PDA, commandIndex ) ), NULL );
 			}
 		} else {
 			const idDeclPDA * pda = static_cast<const idDeclPDA *>( declManager->FindType( DECL_PDA, args.Argv(2), false ) );
@@ -1368,7 +1368,7 @@ static void Cmd_ListAnims_f( const idCmdArgs &args ) {
 	int				i;
 
 	if ( args.Argc() > 1 ) {
-		idAnimator animator;
+		idAnimator entityAnimator;
 
 		classname = args.Argv( 1 );
 
@@ -1377,12 +1377,12 @@ static void Cmd_ListAnims_f( const idCmdArgs &args ) {
 			gameLocal.Printf( "Entitydef '%s' not found\n", classname );
 			return;
 		}
-		animator.SetModel( dict->GetString( "model" ) );
+		entityAnimator.SetModel( dict->GetString( "model" ) );
 
 		gameLocal.Printf( "----------------\n" );
-		num = animator.NumAnims();
+		num = entityAnimator.NumAnims();
 		for( i = 0; i < num; i++ ) {
-			gameLocal.Printf( "%s\n", animator.AnimFullName( i ) );
+			gameLocal.Printf( "%s\n", entityAnimator.AnimFullName( i ) );
 		}
 		gameLocal.Printf( "%d anims\n", num );
 	} else {
