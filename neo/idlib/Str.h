@@ -1039,27 +1039,27 @@ ID_INLINE bool idStr::Filter( const char *filter, bool casesensitive ) const {
 	return idStr::Filter( filter, data, casesensitive );
 }
 
-ID_INLINE const char *idStr::Left( int len, idStr &result ) const {
-	return Mid( 0, len, result );
+ID_INLINE const char *idStr::Left( int length, idStr &result ) const {
+	return Mid( 0, length, result );
 }
 
-ID_INLINE const char *idStr::Right( int len, idStr &result ) const {
-	if ( len >= Length() ) {
+ID_INLINE const char *idStr::Right( int length, idStr &result ) const {
+	if ( length >= Length() ) {
 		result = *this;
 		return result;
 	}
-	return Mid( Length() - len, len, result );
+	return Mid( Length() - length, length, result );
 }
 
-ID_INLINE idStr idStr::Left( int len ) const {
-	return Mid( 0, len );
+ID_INLINE idStr idStr::Left( int length ) const {
+	return Mid( 0, length );
 }
 
-ID_INLINE idStr idStr::Right( int len ) const {
-	if ( len >= Length() ) {
+ID_INLINE idStr idStr::Right( int length ) const {
+	if ( length >= Length() ) {
 		return *this;
 	}
-	return Mid( Length() - len, len );
+	return Mid( Length() - length, length );
 }
 
 ID_INLINE void idStr::Strip( const char c ) {
