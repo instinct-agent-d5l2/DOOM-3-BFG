@@ -117,12 +117,12 @@ char idLexer::baseFolder[ 256 ];
 idLexer::CreatePunctuationTable
 ================
 */
-void idLexer::CreatePunctuationTable( const punctuation_t *punctuations ) {
+void idLexer::CreatePunctuationTable( const punctuation_t *punctuationDefs ) {
 	int i, n, lastp;
 	const punctuation_t *p, *newp;
 
 	//get memory for the table
-	if ( punctuations == default_punctuations ) {
+	if ( punctuationDefs == default_punctuations ) {
 		idLexer::punctuationtable = default_punctuationtable;
 		idLexer::nextpunctuation = default_nextpunctuation;
 		if ( default_setup ) {
@@ -138,19 +138,19 @@ void idLexer::CreatePunctuationTable( const punctuation_t *punctuations ) {
 		if ( idLexer::nextpunctuation && idLexer::nextpunctuation != default_nextpunctuation ) {
 			Mem_Free( idLexer::nextpunctuation );
 		}
-		for (i = 0; punctuations[i].p; i++) {
+		for (i = 0; punctuationDefs[i].p; i++) {
 		}
 		idLexer::nextpunctuation = (int *) Mem_Alloc(i * sizeof(int), TAG_IDLIB_LEXER);
 	}
 	memset(idLexer::punctuationtable, 0xFF, 256 * sizeof(int));
 	memset(idLexer::nextpunctuation, 0xFF, i * sizeof(int));
 	//add the punctuations in the list to the punctuation table
-	for (i = 0; punctuations[i].p; i++) {
-		newp = &punctuations[i];
+	for (i = 0; punctuationDefs[i].p; i++) {
+		newp = &punctuationDefs[i];
 		lastp = -1;
 		//sort the punctuations in this table entry on length (longer punctuations first)
 		for (n = idLexer::punctuationtable[(unsigned int) newp->p[0]]; n >= 0; n = idLexer::nextpunctuation[n] ) {
-			p = &punctuations[n];
+			p = &punctuationDefs[n];
 			if (strlen(p->p) < strlen(newp->p)) {
 				idLexer::nextpunctuation[i] = n;
 				if (lastp >= 0) {
