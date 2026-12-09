@@ -356,7 +356,7 @@ void idParser::PushIndent( int type, int skipFlag ) {
 	indent->type = type;
 	indent->script = idParser::scriptstack;
 	indent->skip = (skipFlag != 0);
-	idParser::skipFlag += indent->skip;
+	idParser::skip += indent->skip;
 	indent->next = idParser::indentstack;
 	idParser::indentstack = indent;
 }
@@ -383,7 +383,7 @@ void idParser::PopIndent( int *type, int *skipFlag ) {
 	*type = indent->type;
 	*skipFlag = indent->skip;
 	idParser::indentstack = idParser::indentstack->next;
-	idParser::skipFlag -= indent->skip;
+	idParser::skip -= indent->skip;
 	Mem_Free( indent );
 }
 
@@ -3014,7 +3014,7 @@ idParser::SetFlags
 void idParser::SetFlags( int parserFlags ) {
 	idLexer *s;
 
-	idParser::parserFlags = parserFlags;
+	idParser::flags = parserFlags;
 	for ( s = idParser::scriptstack; s; s = s->next ) {
 		s->SetFlags( parserFlags );
 	}
@@ -3049,8 +3049,8 @@ int idParser::LoadFile( const char *sourceFilename, bool osPathArg ) {
 	script->SetFlags( idParser::flags );
 	script->SetPunctuations( idParser::punctuations );
 	script->next = NULL;
-	idParser::osPathArg = osPathArg;
-	idParser::sourceFilename = sourceFilename;
+	idParser::OSPath = osPathArg;
+	idParser::filename = sourceFilename;
 	idParser::scriptstack = script;
 	idParser::tokens = NULL;
 	idParser::indentstack = NULL;
