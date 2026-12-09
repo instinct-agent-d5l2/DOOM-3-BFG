@@ -518,15 +518,15 @@ Escape characters are interpretted.
 Reads two strings with only a white space between them as one string.
 ================
 */
-int idLexer::ReadString( idToken *token, int quote ) {
+int idLexer::ReadString( idToken *outToken, int quote ) {
 	int tmpline;
 	const char *tmpscript_p;
 	char ch;
 
 	if ( quote == '\"' ) {
-		token->type = TT_STRING;
+		outToken->type = TT_STRING;
 	} else {
-		token->type = TT_LITERAL;
+		outToken->type = TT_LITERAL;
 	}
 
 	// leading quote
@@ -538,7 +538,7 @@ int idLexer::ReadString( idToken *token, int quote ) {
 			if ( !idLexer::ReadEscapeCharacter( &ch ) ) {
 				return 0;
 			}
-			token->AppendDirty( ch );
+			outToken->AppendDirty( ch );
 		}
 		// if a trailing quote
 		else if (*idLexer::script_p == quote) {
@@ -591,22 +591,22 @@ int idLexer::ReadString( idToken *token, int quote ) {
 				idLexer::Error( "newline inside string" );
 				return 0;
 			}
-			token->AppendDirty( *idLexer::script_p++ );
+			outToken->AppendDirty( *idLexer::script_p++ );
 		}
 	}
-	token->data[token->len] = '\0';
+	outToken->data[outToken->len] = '\0';
 
-	if ( token->type == TT_LITERAL ) {
+	if ( outToken->type == TT_LITERAL ) {
 		if ( !(idLexer::flags & LEXFL_ALLOWMULTICHARLITERALS) ) {
-			if ( token->Length() != 1 ) {
+			if ( outToken->Length() != 1 ) {
 				idLexer::Warning( "literal is not one character long" );
 			}
 		}
-		token->subtype = (*token)[0];
+		outToken->subtype = (*outToken)[0];
 	}
 	else {
 		// the sub type is the length of the string
-		token->subtype = token->Length();
+		outToken->subtype = outToken->Length();
 	}
 	return 1;
 }
