@@ -87,13 +87,13 @@ void idFieldWindow::Draw(int time, float x, float y) {
 	if (len != lastTextLength || cursorPos != lastCursorPos) {
 		CalcPaintOffset(len);
 	}
-	idRectangle rect = textRect;
+	idRectangle textDrawRect = textRect;
 	if (paintOffset >= len) {
 		paintOffset = 0;
 	}
 	if (cursorPos > len) {
 		cursorPos = len;
 	}
-	dc->DrawText(&text[paintOffset], scale, 0, foreColor, rect, false, ((flags & WIN_FOCUS) || showCursor) ? cursorPos - paintOffset : -1);
+	dc->DrawText(&text[paintOffset], scale, 0, foreColor, textDrawRect, false, ((flags & WIN_FOCUS) || showCursor) ? cursorPos - paintOffset : -1);
 }
 
