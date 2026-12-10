@@ -592,7 +592,7 @@ R_StoreWallRange
 		offsetangle = ::g->rw_normalangle-::g->rw_angle1;
 		
 		if (offsetangle > ANG180)
-			offsetangle = -offsetangle; // ALANHACK UNSIGNED
+			offsetangle = 0u - offsetangle; // ALANHACK UNSIGNED
 
 		if (offsetangle > ANG90)
 			offsetangle = ANG90;
