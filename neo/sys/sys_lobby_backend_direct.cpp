@@ -48,7 +48,7 @@ idLobbyBackendDirect::idLobbyBackendDirect() {
 idLobbyBackendDirect::StartHosting
 ========================
 */
-void idLobbyBackendDirect::StartHosting( const idMatchParameters & p, float skillLevel, lobbyBackendType_t type ) {
+void idLobbyBackendDirect::StartHosting( const idMatchParameters & p, float skillLevel, lobbyBackendType_t backendType ) {
 	NET_VERBOSE_PRINT( "idLobbyBackendDirect::StartHosting\n" );
 
 	isLocal = MatchTypeIsLocal( p.matchFlags );
