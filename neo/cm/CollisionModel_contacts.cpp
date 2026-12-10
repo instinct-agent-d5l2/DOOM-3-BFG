@@ -53,7 +53,7 @@ Retrieving contacts
 idCollisionModelManagerLocal::Contacts
 ==================
 */
-int idCollisionModelManagerLocal::Contacts( contactInfo_t *contacts, const int maxContacts, const idVec3 &start, const idVec6 &dir, const float depth,
+int idCollisionModelManagerLocal::Contacts( contactInfo_t *contactBuffer, const int maxContacts, const idVec3 &start, const idVec6 &dir, const float depth,
 								const idTraceModel *trm, const idMat3 &trmAxis, int contentMask,
 								cmHandle_t model, const idVec3 &origin, const idMat3 &modelAxis ) {
 	trace_t results;
@@ -61,7 +61,7 @@ int idCollisionModelManagerLocal::Contacts( contactInfo_t *contacts, const int m
 
 	// same as Translation but instead of storing the first collision we store all collisions as contacts
 	idCollisionModelManagerLocal::getContacts = true;
-	idCollisionModelManagerLocal::contacts = contacts;
+	idCollisionModelManagerLocal::contacts = contactBuffer;
 	idCollisionModelManagerLocal::maxContacts = maxContacts;
 	idCollisionModelManagerLocal::numContacts = 0;
 	end = start + dir.SubVec3(0) * depth;
