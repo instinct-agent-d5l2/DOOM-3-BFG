@@ -58,7 +58,7 @@ void idSWFSpriteInstance::PlaceObject2( idSWFBitStream & bitstream ) {
 	c_PlaceObject2++;
 
 	uint64 flags = bitstream.ReadU8();
-	int depth = bitstream.ReadU16();
+	int displayDepth = bitstream.ReadU16();
 
 	int characterID = -1;
 	if ( ( flags & PlaceFlagHasCharacter ) != 0 ) {
@@ -69,9 +69,9 @@ void idSWFSpriteInstance::PlaceObject2( idSWFBitStream & bitstream ) {
 
 	if ( ( flags & PlaceFlagMove ) != 0 ) {
 		// modify an existing entry
-		display = FindDisplayEntry( depth );
+		display = FindDisplayEntry( displayDepth );
 		if ( display == NULL ) {
-			idLib::Warning( "PlaceObject2: trying to modify entry %d, which doesn't exist", depth );
+			idLib::Warning( "PlaceObject2: trying to modify entry %d, which doesn't exist", displayDepth );
 			return;
 		}
 		if ( characterID >= 0 ) {
@@ -96,9 +96,9 @@ void idSWFSpriteInstance::PlaceObject2( idSWFBitStream & bitstream ) {
 			return;
 		}
 		// create a new entry
-		display = AddDisplayEntry( depth, characterID );
+		display = AddDisplayEntry( displayDepth, characterID );
 		if ( display == NULL ) {
-			idLib::Warning( "PlaceObject2: trying to create a new entry at %d, but an item already exists there", depth );
+			idLib::Warning( "PlaceObject2: trying to create a new entry at %d, but an item already exists there", displayDepth );
 			return;
 		}
 	}
