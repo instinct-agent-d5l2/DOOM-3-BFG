@@ -386,9 +386,9 @@ totalBufferedTime - total amount of snapshot time (includng what we've already p
 totalRecvTime - total real time (sys_milliseconds) all of totalBufferedTime was received over
 ========================
 */
-int idCommonLocal::CalcSnapTimeBuffered( int & totalBufferedTime, int & totalRecvTime ) {
+int idCommonLocal::CalcSnapTimeBuffered( int & bufferedTimeTotal, int & totalRecvTime ) {
 
-	totalBufferedTime = snapRate;
+	bufferedTimeTotal = snapRate;
 	totalRecvTime = snapTimeDelta;
 
 	// oldSS = last ss we deserialized
@@ -400,7 +400,7 @@ int idCommonLocal::CalcSnapTimeBuffered( int & totalBufferedTime, int & totalRec
 		int buffTime = receivedSnaps[i % RECEIVE_SNAPSHOT_BUFFER_SIZE].GetTime();
 		int recvTime = receivedSnaps[i % RECEIVE_SNAPSHOT_BUFFER_SIZE].GetRecvTime();
 
-		totalBufferedTime += buffTime - lastBuffTime;
+		bufferedTimeTotal += buffTime - lastBuffTime;
 		totalRecvTime += recvTime - lastRecvTime;
 
 		lastRecvTime = recvTime;
@@ -411,7 +411,7 @@ int idCommonLocal::CalcSnapTimeBuffered( int & totalBufferedTime, int & totalRec
 	totalRecvTime = static_cast<float>( initialBaseTicksPerSec ) * static_cast<float>( totalRecvTime / 1000.0f ); // convert realMS to gameMS
 
 	// remove time we've already interpolated over
-	int timeLeft = totalBufferedTime - Min< int >( snapRate, snapCurrentTime ); 
+	int timeLeft = bufferedTimeTotal - Min< int >( snapRate, snapCurrentTime ); 
 
 	//idLib::Printf( "CalcSnapTimeBuffered. timeLeft: %d totalRecvTime: %d, totalTimeBuffered: %d\n", timeLeft, totalRecvTime, totalBufferedTime );
 	return timeLeft;
