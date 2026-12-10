@@ -112,12 +112,12 @@ void idSWFSpriteInstance::PlaceObject2( idSWFBitStream & bitstream ) {
 		display->ratio = bitstream.ReadU16() * ( 1.0f / 65535.0f );
 	}
 	if ( ( flags & PlaceFlagHasName ) != 0 ) {
-		idStr name = bitstream.ReadString();
+		idStr displayName = bitstream.ReadString();
 		if ( display->spriteInstance ) {
-			display->spriteInstance->name = name;
-			scriptObject->Set( name, display->spriteInstance->GetScriptObject() );
+			display->spriteInstance->name = displayName;
+			scriptObject->Set( displayName, display->spriteInstance->GetScriptObject() );
 		} else if ( display->textInstance ) {
-			scriptObject->Set( name, display->textInstance->GetScriptObject() );
+			scriptObject->Set( displayName, display->textInstance->GetScriptObject() );
 		}
 	}
 	if ( ( flags & PlaceFlagHasClipDepth ) != 0 ) {
