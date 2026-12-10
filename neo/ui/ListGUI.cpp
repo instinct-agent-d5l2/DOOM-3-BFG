@@ -67,7 +67,7 @@ int idListGUILocal::GetNumSelections() {
 idListGUILocal::GetSelection
 ====================
 */
-int idListGUILocal::GetSelection( char *s, int size, int _sel ) const {
+int idListGUILocal::GetSelection( char *s, int bufferSize, int _sel ) const {
 	if ( s ) {		
 		s[ 0 ] = '\0';
 	}
@@ -76,7 +76,7 @@ int idListGUILocal::GetSelection( char *s, int size, int _sel ) const {
 		return -1;
 	}
 	if ( s ) {
-		idStr::snPrintf( s, size, m_pGUI->State().GetString( va( "%s_item_%i", m_name.c_str(), sel ), "" ) );
+		idStr::snPrintf( s, bufferSize, m_pGUI->State().GetString( va( "%s_item_%i", m_name.c_str(), sel ), "" ) );
 	}
 	// don't let overflow
 	if ( sel >= m_ids.Num() ) {
