@@ -718,8 +718,8 @@ void idRenderModelManagerLocal::PrintMemInfo( MemInfo_t *mi ) {
 	}
 
 	// print next
-	for ( int i = 0; i < localModelManager.models.Num(); i++ ) {
-		idRenderModel	*model = localModelManager.models[sortIndex[i]];
+	for ( int modelIndex = 0; modelIndex < localModelManager.models.Num(); modelIndex++ ) {
+		idRenderModel	*model = localModelManager.models[sortIndex[modelIndex]];
 		int mem;
 
 		if ( !model->IsLoaded() ) {
