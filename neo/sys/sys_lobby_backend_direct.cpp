@@ -222,5 +222,5 @@ void idLobbyBackendDirect::RegisterUser( lobbyUser_t * user, bool userIsLocal ) 
 idLobbyBackendDirect::UnregisterUser
 ========================
 */
-void idLobbyBackendDirect::UnregisterUser( lobbyUser_t * user, bool isLocal ) {
+void idLobbyBackendDirect::UnregisterUser( lobbyUser_t * user, bool userIsLocal ) {
 }
