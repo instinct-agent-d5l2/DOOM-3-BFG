@@ -1096,21 +1096,21 @@ float idWindow::EvalRegs(int test, bool force) {
 idWindow::DrawBackground
 ================
 */
-void idWindow::DrawBackground(const idRectangle &rect) {
+void idWindow::DrawBackground(const idRectangle &bgRect) {
 	if ( backColor.w() ) {
-		dc->DrawFilledRect(rect.x, rect.y, rect.w, rect.h, backColor);
+		dc->DrawFilledRect(bgRect.x, bgRect.y, bgRect.w, bgRect.h, backColor);
 	}
 
 	if ( background && matColor.w() ) {
 		float scalex, scaley;
 		if ( flags & WIN_NATURALMAT ) {
-			scalex = rect.w / background->GetImageWidth();
-			scaley = rect.h / background->GetImageHeight();
+			scalex = bgRect.w / background->GetImageWidth();
+			scaley = bgRect.h / background->GetImageHeight();
 		} else {
 			scalex = matScalex;
 			scaley = matScaley;
 		}
-		dc->DrawMaterial(rect.x, rect.y, rect.w, rect.h, background, matColor, scalex, scaley);
+		dc->DrawMaterial(bgRect.x, bgRect.y, bgRect.w, bgRect.h, background, matColor, scalex, scaley);
 	}
 }
 
@@ -1119,9 +1119,9 @@ void idWindow::DrawBackground(const idRectangle &rect) {
 idWindow::DrawBorderAndCaption
 ================
 */
-void idWindow::DrawBorderAndCaption(const idRectangle &rect) {
+void idWindow::DrawBorderAndCaption(const idRectangle &borderRect) {
 	if ( flags & WIN_BORDER && borderSize && borderColor.w() ) {
-		dc->DrawRect(rect.x, rect.y, rect.w, rect.h, borderSize, borderColor);
+		dc->DrawRect(borderRect.x, borderRect.y, borderRect.w, borderRect.h, borderSize, borderColor);
 	}
 }
 
