@@ -1589,26 +1589,26 @@ void idDeclAF::FreeData() {
 idDeclAF::Finish
 ================
 */
-void idDeclAF::Finish( const getJointTransform_t GetJointTransform, const idJointMat *frame, void *model ) const {
+void idDeclAF::Finish( const getJointTransform_t GetJointTransform, const idJointMat *frame, void *renderModel ) const {
 	int i;
 
 	const char *name = GetName();
 	for ( i = 0; i < bodies.Num(); i++ ) {
 		idDeclAF_Body *body = bodies[i];
-		body->v1.Finish( name, GetJointTransform, frame, model );
-		body->v2.Finish( name, GetJointTransform, frame, model );
-		body->origin.Finish( name, GetJointTransform, frame, model );
-		body->frictionDirection.Finish( name, GetJointTransform, frame, model );
-		body->contactMotorDirection.Finish( name, GetJointTransform, frame, model );
+		body->v1.Finish( name, GetJointTransform, frame, renderModel );
+		body->v2.Finish( name, GetJointTransform, frame, renderModel );
+		body->origin.Finish( name, GetJointTransform, frame, renderModel );
+		body->frictionDirection.Finish( name, GetJointTransform, frame, renderModel );
+		body->contactMotorDirection.Finish( name, GetJointTransform, frame, renderModel );
 	}
 	for ( i = 0; i < constraints.Num(); i++ ) {
 		idDeclAF_Constraint *constraint = constraints[i];
-		constraint->anchor.Finish( name, GetJointTransform, frame, model );
-		constraint->anchor2.Finish( name, GetJointTransform, frame, model );
-		constraint->shaft[0].Finish( name, GetJointTransform, frame, model );
-		constraint->shaft[1].Finish( name, GetJointTransform, frame, model );
-		constraint->axis.Finish( name, GetJointTransform, frame, model );
-		constraint->limitAxis.Finish( name, GetJointTransform, frame, model );
+		constraint->anchor.Finish( name, GetJointTransform, frame, renderModel );
+		constraint->anchor2.Finish( name, GetJointTransform, frame, renderModel );
+		constraint->shaft[0].Finish( name, GetJointTransform, frame, renderModel );
+		constraint->shaft[1].Finish( name, GetJointTransform, frame, renderModel );
+		constraint->axis.Finish( name, GetJointTransform, frame, renderModel );
+		constraint->limitAxis.Finish( name, GetJointTransform, frame, renderModel );
 	}
 }
 
