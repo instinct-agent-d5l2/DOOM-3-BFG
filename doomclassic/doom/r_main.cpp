@@ -312,7 +312,7 @@ R_PointToAngle
 			if (x>y)
 			{
 				// octant 8
-				return -tantoangle[SlopeDiv(y,x)]; // // ALANHACK UNSIGNED
+				return 0u - tantoangle[SlopeDiv(y,x)]; // // ALANHACK UNSIGNED
 			}
 			else
 			{
