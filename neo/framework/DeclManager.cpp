@@ -110,7 +110,7 @@ public:
 protected:
 	virtual bool				SetDefaultText();
 	virtual const char *		DefaultDefinition() const;
-	virtual bool				Parse( const char *text, const int textLength, bool allowBinaryVersion );
+	virtual bool				Parse( const char *text, const int parsedTextLength, bool allowBinaryVersion );
 	virtual void				FreeData();
 	virtual void				List() const;
 	virtual void				Print() const;
@@ -2301,10 +2301,10 @@ const char *idDeclLocal::DefaultDefinition() const {
 idDeclLocal::Parse
 =================
 */
-bool idDeclLocal::Parse( const char *text, const int textLength, bool allowBinaryVersion ) {
+bool idDeclLocal::Parse( const char *text, const int parsedTextLength, bool allowBinaryVersion ) {
 	idLexer src;
 
-	src.LoadMemory( text, textLength, GetFileName(), GetLineNum() );
+	src.LoadMemory( text, parsedTextLength, GetFileName(), GetLineNum() );
 	src.SetFlags( DECL_LEXER_FLAGS );
 	src.SkipUntilString( "{" );
 	src.SkipBracedSection( false );
