@@ -34,7 +34,12 @@ If you have questions concerning this license or the applicable additional terms
 #include <audioclient.h>
 #include <functiondiscoverykeys_devpkey.h>
 #include <propsys.h>
+
+#pragma push_macro("nullptr")
+#undef nullptr
 #include <wrl/client.h>
+#pragma pop_macro("nullptr")
+
 #include <string>
 #include <vector>
 
