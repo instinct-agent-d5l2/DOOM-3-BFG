@@ -147,9 +147,9 @@ ID_INLINE void idImage::DeriveOpts() {
 idImage::AllocImage
 ========================
 */
-void idImage::AllocImage( const idImageOpts &imgOpts, textureFilter_t tf, textureRepeat_t tr ) {
+void idImage::AllocImage( const idImageOpts &imgOpts, textureFilter_t tf, textureRepeat_t repeatParm ) {
 	filter = tf;
-	repeat = tr;
+	repeat = repeatParm;
 	opts = imgOpts;
 	DeriveOpts();
 	AllocImage();
@@ -704,12 +704,12 @@ void idImage::Reload( bool force ) {
 idImage::SetSamplerState
 ========================
 */
-void idImage::SetSamplerState( textureFilter_t tf, textureRepeat_t tr ) {
-	if ( tf == filter && tr == repeat ) {
+void idImage::SetSamplerState( textureFilter_t tf, textureRepeat_t repeatParm ) {
+	if ( tf == filter && repeatParm == repeat ) {
 		return;
 	}
 	filter = tf;
-	repeat = tr;
+	repeat = repeatParm;
 	qglBindTexture( ( opts.textureType == TT_CUBIC ) ? GL_TEXTURE_CUBE_MAP_EXT : GL_TEXTURE_2D, texnum );
 	SetTexParameters();
 }
