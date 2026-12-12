@@ -203,18 +203,18 @@ ID_INLINE idVectorSubset<type,dimension>::idVectorSubset( const type &mins, cons
 }
 
 template< class type, int dimension >
-ID_INLINE void idVectorSubset<type,dimension>::Init( const type &minBounds, const type &maxBounds, const int boxHashSize, const int initialSize ) {
+ID_INLINE void idVectorSubset<type,dimension>::Init( const type &minBounds, const type &maxBounds, const int requestedBoxHashSize, const int initialSize ) {
 	int i;
 	float boxSize;
 
-	hash.Clear( idMath::IPow( boxHashSize, dimension ), initialSize );
+	hash.Clear( idMath::IPow( requestedBoxHashSize, dimension ), initialSize );
 
 	this->mins = minBounds;
 	this->maxs = maxBounds;
-	this->boxHashSize = boxHashSize;
+	this->boxHashSize = requestedBoxHashSize;
 
 	for ( i = 0; i < dimension; i++ ) {
-		boxSize = ( maxBounds[i] - minBounds[i] ) / (float) boxHashSize;
+		boxSize = ( maxBounds[i] - minBounds[i] ) / (float) requestedBoxHashSize;
 		boxInvSize[i] = 1.0f / boxSize;
 		boxHalfSize[i] = boxSize * 0.5f;
 	}
