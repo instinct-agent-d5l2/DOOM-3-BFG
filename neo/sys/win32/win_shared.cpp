@@ -45,9 +45,8 @@ If you have questions concerning this license or the applicable additional terms
 #pragma push_macro("nullptr")
 #undef nullptr
 #include <Wbemidl.h>
-#pragma pop_macro("nullptr")
-
 #include <wrl/client.h>
+#pragma pop_macro("nullptr")
 
 #pragma comment (lib, "wbemuuid.lib")
 
