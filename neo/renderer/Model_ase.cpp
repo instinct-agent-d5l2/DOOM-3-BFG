@@ -845,19 +845,19 @@ ASE_Load
 aseModel_t *ASE_Load( const char *fileName ) {
 	char *buf;
 	ID_TIME_T timeStamp;
-	aseModel_t *ase;
+	aseModel_t *parsedModel;
 
 	fileSystem->ReadFile( fileName, (void **)&buf, &timeStamp );
 	if ( !buf ) {
 		return NULL;
 	}
 
-	ase = ASE_Parse( buf, false );
-	ase->timeStamp = timeStamp;
+	parsedModel = ASE_Parse( buf, false );
+	parsedModel->timeStamp = timeStamp;
 
 	fileSystem->FreeFile( buf );
 
-	return ase;
+	return parsedModel;
 }
 
 /*
@@ -865,17 +865,17 @@ aseModel_t *ASE_Load( const char *fileName ) {
 ASE_Free
 =================
 */
-void ASE_Free( aseModel_t *ase ) {
+void ASE_Free( aseModel_t *model ) {
 	int					i, j;
 	aseObject_t			*obj;
 	aseMesh_t			*mesh;
 	aseMaterial_t		*material;
 
-	if ( !ase ) {
+	if ( !model ) {
 		return;
 	}
-	for ( i = 0; i < ase->objects.Num(); i++ ) {
-		obj = ase->objects[i];
+	for ( i = 0; i < model->objects.Num(); i++ ) {
+		obj = model->objects[i];
 		for ( j = 0; j < obj->frames.Num(); j++ ) {
 			mesh = obj->frames[j];
 			if ( mesh->vertexes ) {
@@ -911,13 +911,13 @@ void ASE_Free( aseModel_t *ase ) {
 		}
 		Mem_Free( obj );
 	}
-	ase->objects.Clear();
+	model->objects.Clear();
 
-	for ( i = 0; i < ase->materials.Num(); i++ ) {
-		material = ase->materials[i];
+	for ( i = 0; i < model->materials.Num(); i++ ) {
+		material = model->materials[i];
 		Mem_Free( material );
 	}
-	ase->materials.Clear();
+	model->materials.Clear();
 
-	delete ase;
+	delete model;
 }
