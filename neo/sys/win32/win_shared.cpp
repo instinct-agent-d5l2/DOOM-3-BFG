@@ -41,7 +41,12 @@ If you have questions concerning this license or the applicable additional terms
 #undef StrCmpN
 #undef StrCmpNI
 #undef StrCmpI
+
+#pragma push_macro("nullptr")
+#undef nullptr
 #include <Wbemidl.h>
+#pragma pop_macro("nullptr")
+
 #include <wrl/client.h>
 
 #pragma comment (lib, "wbemuuid.lib")
